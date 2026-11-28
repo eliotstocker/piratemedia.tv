@@ -1,11 +1,18 @@
 #!/bin/sh
 
+debug=""
+if [ "$1" = "--debug" ]; then
+  debug=1
+  shift
+fi
+
 if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
   echo "askcv - Ask questions about Eliot Stocker using local in-browser AI"
   echo ""
   echo "Usage:"
   echo "  askcv \"<question>\"    Ask a question about Eliot's experience"
   echo "  askcv                 Start an interactive chat (remembers previous questions)"
+  echo "  askcv --debug ...     Also show which file the router picked"
   echo ""
   echo "Examples:"
   echo "  askcv \"What did Eliot do at Snyk?\""
@@ -29,70 +36,122 @@ else
   fi
 
   # 2. Pull model if not already cached
-  if ! wllama models 2>/dev/null | grep -i "Llama-3.2-1B" > /dev/null 2>&1; then
-    echo "Downloading AI model: Llama 3.2 1B Instruct (Q2_K, ~580 MB)..."
+  if ! wllama models 2>/dev/null | grep -i "IQ3_M" > /dev/null 2>&1; then
+    echo "Downloading AI model: Llama 3.2 1B Instruct (IQ3_M, ~660 MB)..."
     echo "Note: Download happens once and is stored in your browser's persistent cache."
     echo ""
     wllama pull \
-      --hf unsloth/Llama-3.2-1B-Instruct-GGUF \
-      --hf-file Llama-3.2-1B-Instruct-Q2_K.gguf
+      --hf bartowski/Llama-3.2-1B-Instruct-GGUF \
+      --hf-file Llama-3.2-1B-Instruct-IQ3_M.gguf
     echo "✓ Model downloaded and cached"
     echo ""
   fi
 
-  # 3. Agentic loop: model either answers or asks to READ a file, which we load into context and rerun
+  # 3. Two step flow: router picks a file, we load it, answerer replies from it
   # brsh only has cat/echo/grep/printf/test, so no sed/tail/grep -m/${var:-x} here
-  runAgent() {
-    ctx=""
-    final=""
-    n=0
-    while [ $n -lt 3 ]; do
-      n=$((n + 1))
-      sys="$base
-
-CONVERSATION SO FAR:$history
-
-LOADED FILES:$ctx"
-      if [ $n -lt 2 ]; then
-        echo -e "\e[2m[thinking...]\e[0m"
-      else
-        echo -e "\e[2m[thinking again with the file loaded...]\e[0m"
-      fi
-      out=$(wllama --hf unsloth/Llama-3.2-1B-Instruct-GGUF --hf-file Llama-3.2-1B-Instruct-Q2_K.gguf -s "$sys" -p "$1")
-      path=""
-      if echo "$out" | grep -q "READ:"; then
-        for f in $(echo "$out" | grep -o "/work/cv/[A-Za-z0-9_./-]*"); do
-          if [ -z "$path" ]; then
-            path="$f"
-          fi
-        done
-      fi
-      # no valid new file requested means this is the final answer
-      if [ -z "$path" ] || [ ! -f "$path" ] || echo "$ctx" | grep -qF "=== $path ==="; then
-        final="$out"
-        break
-      fi
-      echo -e "\e[2m[loading $path]\e[0m"
-      file=$(cat "$path")
-      ctx="$ctx
-
-=== $path ===
-$file"
-    done
-    if [ -z "$final" ]; then
-      final="$out"
+  model="--hf bartowski/Llama-3.2-1B-Instruct-GGUF --hf-file Llama-3.2-1B-Instruct-IQ3_M.gguf -c 8192"
+  # appends the file for menu name $1 to $file
+  loadNum() {
+    path=""
+    case "$1" in
+      contact)
+        path=/work/cv/contact.md
+        ;;
+      info)
+        path=/work/cv/info.md
+        ;;
+      about)
+        path=/work/cv/other.md
+        ;;
+      attest)
+        path=/work/cv/employment/01-attest.md
+        ;;
+      snyk)
+        path=/work/cv/employment/05-snyk.md
+        ;;
+      brandwatch)
+        path=/work/cv/employment/10-brandwatch.md
+        ;;
+      rto)
+        path=/work/cv/employment/20-rto.md
+        ;;
+      freelance)
+        path=/work/cv/employment/30-freelance.md
+        ;;
+      noonan)
+        path=/work/cv/employment/40-noonan.md
+        ;;
+      languages)
+        path=/work/languages.md
+        ;;
+      technologies)
+        path=/work/technologies.md
+        ;;
+      experience)
+        path=/work/experience.md
+        ;;
+    esac
+    if [ -n "$path" ]; then
+      echo -e "\e[2m[reading $path]\e[0m"
+      body=$(cat "$path")
+      file="$file
+$body
+"
     fi
+  }
+  runAgent() {
+    echo -e "\e[2m[finding the right file...]\e[0m"
+    # temp 0 and a tiny token cap keep the router deterministic and quick
+    # menu goes in the user turn next to the question, small models weight it far more than the system turn
+    routed=$(wllama $model --temp 0 -n 16 --grammar-file /work/cv/router.gbnf -p "$router
+
+$prevQ
+Question: $1
+Answer:")
+    if [ -n "$debug" ]; then
+      echo -e "\e[2m[debug: router said '$routed']\e[0m"
+    fi
+    # up to two names in the reply are the chosen files
+    file=""
+    count=0
+    lastNum=""
+    for d in $(echo "$routed" | grep -o "[a-z][a-z]*"); do
+      if [ $count -lt 2 ] && [ "$d" != "$lastNum" ]; then
+        count=$((count + 1))
+        lastNum="$d"
+        loadNum "$d"
+      fi
+    done
+    echo -e "\e[2m[thinking...]\e[0m"
+    sys="$answer
+
+CONVERSATION SO FAR:$history"
+    msg="Question: $1"
+    if [ -n "$file" ]; then
+      msg="Background facts about Eliot:
+
+$file
+
+Question: $1"
+    fi
+    final=$(wllama $model --temp 0.2 -s "$sys" -p "$msg")
     echo "$final"
-    # keep only the last two question + final answer pairs so the prompt stays small
+    # dont remember refusals or they poison the next answers
+    if echo "$final" | grep -qiE "cannot provide|can.t provide|i cannot|i can.t"; then
+      return
+    fi
     older="$last"
     last="User: $1
 Assistant: $final"
     history="
 $older
 $last"
+    prevQ="Previous question: $1"
   }
 
-  base=$(cat /work/cv/router_prompt.txt)
+  router=$(cat /work/cv/router_prompt.txt)
+  answer=$(cat /work/cv/answer_prompt.txt)
+  prevQ=""
   last=""
   older=""
   history=""
@@ -101,9 +160,13 @@ $last"
     echo ""
     runAgent "$*"
   else
-    echo "Interactive mode: ask about Eliot's CV (Ctrl+C to exit)"
+    echo "Interactive mode: ask about Eliot's CV (type exit, quit or done to leave)"
     echo ""
     while printf "> " && read -r q; do
+      # exact match on the whole line so "im done with snyk, now attest" still goes to the model
+      if echo "$q" | grep -qiE "^ *(exit|quit|done|bye|q) *$"; then
+        exit 0
+      fi
       runAgent "$q"
       echo ""
     done

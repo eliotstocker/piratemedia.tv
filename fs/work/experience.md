@@ -1,8 +1,11 @@
 # Experience
 
 ## Attest (Current)
+### Director of New Ventures
+- [ ] Since Jan 2026
+
 ### Director of Engineering
-- [ ] 3 Years
+- [x] 3 Years
 
 ## Snyk (1 Year)
 ### Senior Engineering Manager
