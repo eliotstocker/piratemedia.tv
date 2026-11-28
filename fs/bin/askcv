@@ -20,6 +20,10 @@ else
   if ! which wllama > /dev/null 2>&1; then
     echo "Installing wllama (WebAssembly / WebGPU AI runtime)..."
     wbt install wllama
+    # state says installed but the binary may not be registered this session, update restores it
+    if ! which wllama > /dev/null 2>&1; then
+      wbt update > /dev/null 2>&1
+    fi
     echo "✓ wllama runtime installed"
     echo ""
   fi
@@ -30,46 +34,67 @@ else
     echo "Note: Download happens once and is stored in your browser's persistent cache."
     echo ""
     wllama pull \
-      --hf bartowski/Llama-3.2-1B-Instruct-GGUF \
-      --quant Q2_K
+      --hf unsloth/Llama-3.2-1B-Instruct-GGUF \
+      --hf-file Llama-3.2-1B-Instruct-Q2_K.gguf
     echo "✓ Model downloaded and cached"
     echo ""
   fi
 
   # 3. Agentic loop: model either answers or asks to READ a file, which we load into context and rerun
+  # brsh only has cat/echo/grep/printf/test, so no sed/tail/grep -m/${var:-x} here
   runAgent() {
     ctx=""
     final=""
     n=0
     while [ $n -lt 3 ]; do
       n=$((n + 1))
-      out=$(wllama \
-        --hf bartowski/Llama-3.2-1B-Instruct-GGUF \
-        --quant Q2_K \
-        -s "$(cat /work/cv/router_prompt.txt)
+      sys="$base
 
 CONVERSATION SO FAR:$history
 
-LOADED FILES:$ctx" \
-        -p "$1")
-      path=$(echo "$out" | grep -m1 -o 'READ: */[^ ]*' | sed 's/READ: *//')
+LOADED FILES:$ctx"
+      if [ $n -lt 2 ]; then
+        echo -e "\e[2m[thinking...]\e[0m"
+      else
+        echo -e "\e[2m[thinking again with the file loaded...]\e[0m"
+      fi
+      out=$(wllama --hf unsloth/Llama-3.2-1B-Instruct-GGUF --hf-file Llama-3.2-1B-Instruct-Q2_K.gguf -s "$sys" -p "$1")
+      path=""
+      if echo "$out" | grep -q "READ:"; then
+        for f in $(echo "$out" | grep -o "/work/cv/[A-Za-z0-9_./-]*"); do
+          if [ -z "$path" ]; then
+            path="$f"
+          fi
+        done
+      fi
       # no valid new file requested means this is the final answer
       if [ -z "$path" ] || [ ! -f "$path" ] || echo "$ctx" | grep -qF "=== $path ==="; then
         final="$out"
         break
       fi
       echo -e "\e[2m[loading $path]\e[0m"
+      file=$(cat "$path")
       ctx="$ctx
 
 === $path ===
-$(cat "$path")"
+$file"
     done
-    final="${final:-$out}"
+    if [ -z "$final" ]; then
+      final="$out"
+    fi
     echo "$final"
-    # keep only question + final answer, capped so the prompt stays small
-    history=$(printf '%s\n\nUser: %s\nAssistant: %s' "$history" "$1" "$final" | tail -c 2000)
+    # keep only the last two question + final answer pairs so the prompt stays small
+    older="$last"
+    last="User: $1
+Assistant: $final"
+    history="
+$older
+$last"
   }
 
+  base=$(cat /work/cv/router_prompt.txt)
+  last=""
+  older=""
   history=""
   if [ $# -gt 0 ]; then
     echo "Querying CV with Llama 3.2 1B..."
