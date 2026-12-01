@@ -748,7 +748,9 @@ function init() {
                     const scrollbarW = Math.max(0, (this._el.offsetWidth || 0) - (this._el.clientWidth || 0));
                     clientW = targetOffsetW - scrollbarW;
                 }
-                const clientH = this._el.clientHeight || elRect.height;
+                const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+                const rawClientH = this._el.clientHeight || elRect.height;
+                const clientH = viewportH > 0 ? Math.min(rawClientH, viewportH) : rawClientH;
 
                 const availableWidth = clientW - padLeft - padRight;
                 const availableHeight = clientH - padTop - padBottom;
