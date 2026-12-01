@@ -721,6 +721,9 @@ function init() {
     
     // Initialise Terminal as soon as scripts are loaded (hidden behind boot screen)
     scriptsReady.then(async () => {
+        if (typeof globalThis.require === 'undefined') {
+            globalThis.require = (id) => { throw new Error(`Cannot find module '${id}'`); };
+        }
         if (globalThis.Terminal && globalThis.Terminal.prototype) {
             Terminal.prototype._measureAndSetSize = function() {
                 if (!this._charMeasure || !this._el || typeof this._el.getBoundingClientRect !== 'function') return;
