@@ -494,7 +494,7 @@ async function loadFilesystem(url) {
         }
     } catch (_) {}
 
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Failed to fetch filesystem from ${url}: HTTP ${res.status}`);
     const buf = await res.arrayBuffer();
     const serverHash = await computeBufferHash(buf);
@@ -721,6 +721,9 @@ function init() {
     
     // Initialise Terminal as soon as scripts are loaded (hidden behind boot screen)
     scriptsReady.then(async () => {
+        if (typeof globalThis.require === 'undefined') {
+            globalThis.require = (id) => { throw new Error(`Cannot find module '${id}'`); };
+        }
         if (globalThis.Terminal && globalThis.Terminal.prototype) {
             Terminal.prototype._measureAndSetSize = function() {
                 if (!this._charMeasure || !this._el || typeof this._el.getBoundingClientRect !== 'function') return;
