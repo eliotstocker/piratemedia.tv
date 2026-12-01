@@ -494,7 +494,7 @@ async function loadFilesystem(url) {
         }
     } catch (_) {}
 
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(`Failed to fetch filesystem from ${url}: HTTP ${res.status}`);
     const buf = await res.arrayBuffer();
     const serverHash = await computeBufferHash(buf);

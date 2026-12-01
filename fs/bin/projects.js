@@ -3,6 +3,9 @@
 // ANSI & OSC-8 helpers
 const ESC = '\x1b[';
 const CLEAR_SCREEN = '\x1b[2J\x1b[H';
+const MOUSE_ON = '\x1b[?1000h\x1b[?1006h';
+const MOUSE_OFF = '\x1b[?1000l\x1b[?1006l';
+const SGR_MOUSE_RE = /^\x1b\[<(\d+);(\d+);(\d+)([Mm])$/;
 const RESET = '\x1b[0m';
 const BOLD = '\x1b[1m';
 const DIM = '\x1b[2m';
@@ -21,26 +24,33 @@ function visibleLength(str) {
 
 // Truncate a string containing ANSI codes to at most `maxCols` visible characters
 function truncateAnsi(str, maxCols) {
-    if (maxCols <= 0) return '';
+    if(maxCols <= 0) {
+        return '';
+    }
     let vis = 0;
     let i = 0;
     let out = '';
-    while (i < str.length && vis < maxCols) {
-        if (str[i] === '\x1b') {
+    let inOscLink = false;
+    while(i < str.length && vis < maxCols) {
+        if(str[i] === '\x1b') {
             // SGR / CSI sequence
-            if (str[i + 1] === '[') {
+            if(str[i + 1] === '[') {
                 const end = str.slice(i).search(/[a-zA-Z]/);
-                if (end !== -1) {
+                if(end !== -1) {
                     out += str.slice(i, i + end + 1);
                     i += end + 1;
                     continue;
                 }
             }
             // OSC-8 sequence terminated by BEL (\x07)
-            if (str[i + 1] === ']') {
+            if(str[i + 1] === ']') {
                 const bel = str.indexOf('\x07', i);
-                if (bel !== -1) {
-                    out += str.slice(i, bel + 1);
+                if(bel !== -1) {
+                    const seq = str.slice(i, bel + 1);
+                    if(seq.startsWith('\x1b]8;;')) {
+                        inOscLink = seq !== '\x1b]8;;\x07';
+                    }
+                    out += seq;
                     i = bel + 1;
                     continue;
                 }
@@ -50,7 +60,7 @@ function truncateAnsi(str, maxCols) {
         vis++;
         i++;
     }
-    return out + RESET;
+    return out + RESET + (inOscLink ? '\x1b]8;;\x07' : '');
 }
 
 function padAnsi(str, width) {
@@ -220,7 +230,13 @@ class Projects extends Shell.InteractiveCommand {
         this._activeTab = 0;
         this._scrollRow = 0;
         this._status = '';
+        this._tabRanges = [];
+        this._linkRows = {};
+        this._footerRow = 0;
+        this._footerActions = [];
 
+        this.stdOut = MOUSE_ON;
+        this.flush();
         this._render();
 
         return new Promise((resolve) => {
@@ -228,7 +244,17 @@ class Projects extends Shell.InteractiveCommand {
         });
     }
 
+    onResize(cols, rows) {
+        this._render(cols, rows);
+    }
+
     onInput(key) {
+        const mouseMatch = SGR_MOUSE_RE.exec(key);
+        if(mouseMatch) {
+            this._handleMouse(Number(mouseMatch[1]), Number(mouseMatch[2]), Number(mouseMatch[3]), mouseMatch[4]);
+            return;
+        }
+
         this._status = '';
 
         if (key === 'q' || key === 'Q' || key === 'Escape' || key === '^X' || key === '^C') {
@@ -256,48 +282,130 @@ class Projects extends Shell.InteractiveCommand {
             const page = Math.max(1, (this.terminalSize.rows || 24) - 8);
             this._scrollRow += page;
         } else if (key === 'o' || key === 'O' || key === 'Enter') {
-            const proj = PROJECTS[this._activeTab];
-            const target = proj.website || proj.github;
-            if (target && typeof window !== 'undefined' && typeof window.open === 'function') {
-                window.open(target, '_blank', 'noopener,noreferrer');
-                this._status = `Opened ${target}`;
-            }
+            this._openActiveProject();
         }
 
         this._render();
     }
 
+    _openActiveProject() {
+        const proj = PROJECTS[this._activeTab];
+        const target = proj.website || proj.github;
+        if(target && typeof window !== 'undefined' && typeof window.open === 'function') {
+            window.open(target, '_blank', 'noopener,noreferrer');
+            this._status = `Opened ${target}`;
+        }
+    }
+
+    _handleMouse(btn, col, row, action) {
+        if(btn === 64 && action === 'M') {
+            this._scrollRow = Math.max(0, this._scrollRow - 2);
+            this._render();
+            return;
+        }
+        if(btn === 65 && action === 'M') {
+            this._scrollRow += 2;
+            this._render();
+            return;
+        }
+        if(btn !== 0 || action !== 'M') {
+            return;
+        }
+
+        this._status = '';
+        if(row === 2) {
+            const hit = this._tabRanges.find(t => col >= t.startCol && col <= t.endCol);
+            if(hit) {
+                this._activeTab = hit.idx;
+                this._scrollRow = 0;
+                this._render();
+            }
+            return;
+        }
+
+        const linkUrl = this._linkRows[row];
+        if(linkUrl && typeof window !== 'undefined' && typeof window.open === 'function') {
+            window.open(linkUrl, '_blank', 'noopener,noreferrer');
+            this._status = `Opened ${linkUrl}`;
+            this._render();
+            return;
+        }
+
+        if(row === this._footerRow) {
+            const hit = this._footerActions.find(a => col >= a.startCol && col <= a.endCol);
+            if(hit) {
+                hit.action();
+            }
+        }
+    }
+
     _doExit() {
-        this.stdOut = CLEAR_SCREEN;
+        this.stdOut = MOUSE_OFF + CLEAR_SCREEN;
         this.flush();
         this.exitCode = 0;
         this._resolve();
     }
 
     _buildTabBar(cols) {
-        const tabs = PROJECTS.map((p, idx) => {
+        const formatTabs = (useShort, sep) => PROJECTS.map((p, idx) => {
             const num = idx + 1;
             const [r, g, b] = p.accent;
+            const label = useShort && p.name.length > 10 ? p.name.slice(0, 9) + '…' : p.name;
             if (idx === this._activeTab) {
-                return `${bgRgb(r, g, b)}${fgRgb(10, 12, 18)}${BOLD} ${num}:${p.name} ${RESET}`;
+                return `${bgRgb(r, g, b)}${fgRgb(10, 12, 18)}${BOLD} ${num}:${label} ${RESET}`;
             }
-            return `${DIM} ${num}:${p.name} ${RESET}`;
+            return `${DIM} ${num}:${label} ${RESET}`;
         });
 
-        let bar = ' ' + tabs.join(' ');
+        let sep = ' ';
+        let tabs = formatTabs(false, sep);
+        let bar = ' ' + tabs.join(sep);
         // Compact fallback if terminal is too narrow for all full names
         if (visibleLength(bar) > cols) {
-            const compact = PROJECTS.map((p, idx) => {
+            sep = '';
+            tabs = formatTabs(true, sep);
+            bar = ' ' + tabs.join(sep);
+        }
+
+        // Narrow-screen pill switcher: ‹  1  2:MetaStackR  3  4  5  › (never clips tabs off-screen)
+        if (visibleLength(bar) > cols) {
+            const prevIdx = (this._activeTab - 1 + PROJECTS.length) % PROJECTS.length;
+            const nextIdx = (this._activeTab + 1) % PROJECTS.length;
+            const prevBtn = `${DIM} ‹ ${RESET}`;
+            const nextBtn = `${DIM} › ${RESET}`;
+            const pillTabs = PROJECTS.map((p, idx) => {
                 const num = idx + 1;
                 const [r, g, b] = p.accent;
-                const shortName = p.name.length > 10 ? p.name.slice(0, 9) + '…' : p.name;
-                if (idx === this._activeTab) {
-                    return `${bgRgb(r, g, b)}${fgRgb(10, 12, 18)}${BOLD} ${num}:${shortName} ${RESET}`;
+                if(idx === this._activeTab) {
+                    const maxLabel = Math.max(6, cols - 22);
+                    const name = p.name.length > maxLabel ? p.name.slice(0, maxLabel - 1) + '…' : p.name;
+                    return `${bgRgb(r, g, b)}${fgRgb(10, 12, 18)}${BOLD} ${num}:${name} ${RESET}`;
                 }
-                return `${DIM} ${num}:${shortName} ${RESET}`;
+                return `${DIM} ${num} ${RESET}`;
             });
-            bar = ' ' + compact.join('');
+            bar = ' ' + prevBtn + pillTabs.join('') + nextBtn;
+            let col = 2;
+            const ranges = [{ idx: prevIdx, startCol: col, endCol: col + visibleLength(prevBtn) - 1 }];
+            col += visibleLength(prevBtn);
+            pillTabs.forEach((tab, idx) => {
+                const width = visibleLength(tab);
+                ranges.push({ idx, startCol: col, endCol: col + width - 1 });
+                col += width;
+            });
+            ranges.push({ idx: nextIdx, startCol: col, endCol: col + visibleLength(nextBtn) - 1 });
+            this._tabRanges = ranges;
+            return padAnsi(bar, cols);
         }
+
+        // Record 1-based column ranges for mouse click hit-testing on row 2
+        let col = 2;
+        this._tabRanges = tabs.map((tab, idx) => {
+            const width = visibleLength(tab);
+            const range = { idx, startCol: col, endCol: col + width - 1 };
+            col += width + sep.length;
+            return range;
+        });
+
         return padAnsi(bar, cols);
     }
 
@@ -336,13 +444,19 @@ class Projects extends Shell.InteractiveCommand {
         lines.push('');
 
         // Links
+        this._detailLinks = {};
         lines.push(` ${BOLD}Links${RESET}`);
+        const maxUrl = Math.max(8, innerWidth - 11);
         if (proj.website) {
-            const linkText = oscLink(proj.website, `${BOLD}${UNDERLINE}${accent}${proj.website}${RESET}`);
+            const urlText = proj.website.length > maxUrl ? proj.website.slice(0, maxUrl - 1) + '…' : proj.website;
+            const linkText = oscLink(proj.website, `${BOLD}${UNDERLINE}${accent}${urlText}${RESET}`);
+            this._detailLinks[lines.length] = proj.website;
             lines.push(`  Website: ${linkText}`);
         }
         if (proj.github) {
-            const ghText = oscLink(proj.github, `${UNDERLINE}${fgRgb(0, 192, 255)}${proj.github}${RESET}`);
+            const urlText = proj.github.length > maxUrl ? proj.github.slice(0, maxUrl - 1) + '…' : proj.github;
+            const ghText = oscLink(proj.github, `${UNDERLINE}${fgRgb(0, 192, 255)}${urlText}${RESET}`);
+            this._detailLinks[lines.length] = proj.github;
             lines.push(`  GitHub:  ${ghText}`);
         }
         lines.push('');
@@ -350,10 +464,10 @@ class Projects extends Shell.InteractiveCommand {
         return lines;
     }
 
-    _render() {
+    _render(colsArg, rowsArg) {
         const size = this.terminalSize || { cols: 80, rows: 24 };
-        const cols = Math.max(40, size.cols || 80);
-        const rows = Math.max(12, size.rows || 24);
+        const cols = Math.max(40, colsArg || size.cols || 80);
+        const rows = Math.max(12, rowsArg || size.rows || 24);
         const proj = PROJECTS[this._activeTab];
         const [r, g, b] = proj.accent;
         const borderColor = fgRgb(r, g, b);
@@ -386,8 +500,13 @@ class Projects extends Shell.InteractiveCommand {
         );
 
         // Pane body
+        this._linkRows = {};
         for (let row = 0; row < paneBodyRows; row++) {
-            const content = detailLines[this._scrollRow + row] || '';
+            const detailIdx = this._scrollRow + row;
+            const content = detailLines[detailIdx] || '';
+            if(this._detailLinks && this._detailLinks[detailIdx]) {
+                this._linkRows[4 + row] = this._detailLinks[detailIdx];
+            }
             outputLines.push(
                 `${borderColor}│${RESET}${padAnsi(content, innerWidth)}${borderColor}│${RESET}`
             );
@@ -404,9 +523,25 @@ class Projects extends Shell.InteractiveCommand {
         );
 
         // 4. Footer help bar
-        const help = this._status
-            ? ` ${this._status}`
-            : ` ${BOLD}←/→${RESET}${INVERT} Tab  ${BOLD}1-${PROJECTS.length}${RESET}${INVERT} Jump  ${BOLD}↑/↓${RESET}${INVERT} Scroll  ${BOLD}o${RESET}${INVERT} Open  ${BOLD}q/^X${RESET}${INVERT} Exit`;
+        this._footerRow = rows;
+        this._footerActions = [];
+        let help;
+        if(this._status) {
+            help = ` ${this._status}`;
+        } else {
+            const prefix = ` ${BOLD}←/→${RESET}${INVERT} Tab  ${BOLD}1-${PROJECTS.length}${RESET}${INVERT} Jump  ${BOLD}↑/↓${RESET}${INVERT} Scroll  `;
+            const openLabel = `${BOLD}o${RESET}${INVERT} Open`;
+            const exitLabel = `${BOLD}q/^X${RESET}${INVERT} Exit`;
+            const openStart = visibleLength(prefix) + 1;
+            const openEnd = openStart + visibleLength(openLabel) - 1;
+            const exitStart = openEnd + 3;
+            const exitEnd = exitStart + visibleLength(exitLabel) - 1;
+            this._footerActions = [
+                { startCol: openStart, endCol: openEnd, action: () => { this._openActiveProject(); this._render(); } },
+                { startCol: exitStart, endCol: exitEnd, action: () => this._doExit() },
+            ];
+            help = `${prefix}${openLabel}  ${exitLabel}`;
+        }
         outputLines.push(`${INVERT}${padAnsi(help, cols)}${RESET}`);
 
         this.stdOut = CLEAR_SCREEN + outputLines.join('\n');
