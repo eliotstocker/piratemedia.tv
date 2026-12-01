@@ -189,6 +189,80 @@ const PROJECTS = [
             `${BOLD}${fgRgb(0,192,255)}|_|_| ${fgRgb(4,185,253)}|___ ${fgRgb(8,179,251)}|__] ${fgRgb(11,173,249)}|  | ${fgRgb(15,167,247)}|    ${fgRgb(18,161,245)}|    ${fgRgb(24,152,243)}|__| ${fgRgb(27,146,241)}|    ${fgRgb(31,140,239)}|___ ${fgRgb(35,134,237)}|  \\ ${fgRgb(38,128,235)}|  |  ${fgRgb(42,122,233)}|  ${fgRgb(44,117,232)}|__| ${fgRgb(48,112,230)}|  \\${RESET}`,
         ],
     },
+    {
+        id: 'brsh',
+        name: 'brsh',
+        accent: [250, 204, 21],
+        tagline: 'Extensible POSIX-Like Shell & VT100 Terminal in JavaScript.',
+        description:
+            'The browser shell and VT100/ANSI terminal emulator powering this site. Supports virtual and compressed .brfs filesystems, interactive full-screen TUIs with SGR mouse & resize, WASI/WASM binaries, pipes, scripting, and Node.js PTY bridging.',
+        highlights: [
+            'POSIX-like shell with pipes, scripting, aliases & .brfs containers',
+            'VT100/ANSI terminal emulator with alt-screen, SGR mouse & OSC-8 links',
+            'Extensible Command, InteractiveCommand & WasmCommand API (running this TUI!)',
+        ],
+        website: 'https://eliotstocker.github.io/Brsh-JS/',
+        github: 'https://github.com/eliotstocker/Brsh-JS',
+        banner: [
+            `${BOLD}${fgRgb(250,204,21)}┌──┐  ${fgRgb(74,222,128)}█${fgRgb(71,221,136)}▄${fgRgb(68,220,145)}▄ ${fgRgb(62,219,162)}█${fgRgb(59,218,170)}▀${fgRgb(56,217,179)}█ ${fgRgb(49,215,196)}█${fgRgb(46,214,204)}▀ ${fgRgb(40,213,221)}█ ${fgRgb(34,211,238)}█${RESET}`,
+            `${BOLD}${fgRgb(250,204,21)}│${fgRgb(255,255,255)}>_${fgRgb(250,204,21)}│  ${fgRgb(74,222,128)}█${fgRgb(71,221,136)}▄${fgRgb(68,220,145)}█ ${fgRgb(62,219,162)}█${fgRgb(59,218,170)}▀${fgRgb(56,217,179)}▄ ${fgRgb(49,215,196)}▄${fgRgb(46,214,204)}█ ${fgRgb(40,213,221)}█${fgRgb(37,212,230)}▀${fgRgb(34,211,238)}█${RESET}`,
+            `${BOLD}${fgRgb(250,204,21)}└──┘  ${fgRgb(74,222,128)}▀${fgRgb(71,221,136)}▀${fgRgb(68,220,145)}▀${fgRgb(65,219,153)}▀${fgRgb(62,219,162)}▀${fgRgb(59,218,170)}▀${fgRgb(56,217,179)}▀${fgRgb(52,216,187)}▀${fgRgb(49,215,196)}▀${fgRgb(46,214,204)}▀${fgRgb(43,214,213)}▀${fgRgb(40,213,221)}▀${fgRgb(37,212,230)}▀${fgRgb(34,211,238)}▀${RESET}`,
+        ],
+    },
+    {
+        id: 'vibos',
+        name: 'VibOS',
+        accent: [0, 180, 255],
+        tagline: 'Bare-Metal AArch64 AI-Native Operating System in Rust.',
+        description:
+            'A UEFI-booted ARM64 operating system written from scratch in Rust with an SMP microkernel, sandboxed compositor, and a Servo-powered web desktop. Its built-in AI agent can write, sign, and install .vvb apps on the fly, control OS settings and windows, and automate web and system tasks via dedicated IPC.',
+        highlights: [
+            'Built-in AI agent that builds/installs .vvb apps & controls OS settings/windows',
+            'Custom AArch64 Rust kernel, UEFI bootloader & SMP compositor',
+            'Servo + SpiderMonkey web desktop, VirtIO drivers, LittleFS & pure-Rust audio',
+        ],
+        website: null,
+        github: null,
+        banner: [
+            '░░    ░░  ░░░░░░░░  ░░░░░░░    ░░░░░░    ░░░░░░ ',
+            '▒▒    ▒▒     ▒▒     ▒▒    ▒▒  ▒▒    ▒▒  ▒▒      ',
+            ' ▓▓  ▓▓      ▓▓     ▓▓▓▓▓▓▓   ▓▓    ▓▓   ▓▓▓▓▓▓ ',
+            '  ████       ██     ██    ██  ██    ██        ██',
+            '   ██     ████████  ███████    ██████    ██████ ',
+        ].map(line => {
+            const chars = Array.from(line);
+            const lastIdx = Math.max(1, chars.length - 1);
+            return chars.map((ch, col) => {
+                if(ch === ' ') {
+                    return ' ';
+                }
+                const t = col / lastIdx;
+                const r = Math.round(0 * (1 - t) + 40 * t);
+                const g = Math.round(180 * (1 - t) + 90 * t);
+                return `${fgRgb(r, g, 255)}${ch}`;
+            }).join('') + RESET;
+        }),
+    },
+    {
+        id: 'seasonal-shift',
+        name: 'Seasonal Shift',
+        accent: [52, 211, 153],
+        tagline: 'Botanical Valley Puzzle Game on a Custom Metal 3D Engine.',
+        description:
+            'A pure C++20 first-person puzzle game built on AAEngine, a custom zero-dependency 3D engine featuring hardware ray-traced GI, Kuwahara watercolor post-processing, solar-astronomical puzzles, and dynamic four-season ecology.',
+        highlights: [
+            'Custom AAEngine with Metal 3 ray-traced GI, CSM shadows & watercolor FX',
+            '260,000+ GPU-culled 3D botanical blades & procedural trees, water & audio',
+            'Solar-astronomical, Boolean logic & four-season ecological puzzles',
+        ],
+        website: null,
+        github: null,
+        banner: [
+            `${BOLD} ${fgRgb(231,120,180)}*  ${fgRgb(194,139,174)}╔${fgRgb(181,146,173)}═${fgRgb(169,152,171)}╗${fgRgb(156,158,169)}╔${fgRgb(144,165,167)}═${fgRgb(131,171,165)}╗${fgRgb(119,177,163)}╔${fgRgb(106,184,161)}═${fgRgb(94,190,159)}╗${fgRgb(81,196,157)}╔${fgRgb(69,203,156)}═${fgRgb(56,209,154)}╗${fgRgb(60,209,147)}╔${fgRgb(73,205,138)}═${fgRgb(86,202,128)}╗${fgRgb(98,198,119)}╔${fgRgb(111,195,110)}╗${fgRgb(123,191,101)}╔${fgRgb(136,188,91)}╔${fgRgb(149,185,82)}═${fgRgb(161,181,73)}╗${fgRgb(174,178,63)}╦   ${fgRgb(224,164,26)}╔${fgRgb(237,160,17)}═${fgRgb(241,159,16)}╗${fgRgb(229,161,32)}╦ ${fgRgb(204,165,63)}╦${fgRgb(192,167,78)}╦${fgRgb(179,169,93)}╔${fgRgb(167,171,109)}═${fgRgb(155,173,124)}╗${fgRgb(142,175,140)}╔${fgRgb(130,177,155)}╦${fgRgb(118,179,171)}╗   ${fgRgb(68,187,233)}. ${RESET}`,
+            `${BOLD}${fgRgb(244,114,182)}~   ${fgRgb(194,139,174)}╚${fgRgb(181,146,173)}═${fgRgb(169,152,171)}╗${fgRgb(156,158,169)}║${fgRgb(144,165,167)}╣ ${fgRgb(119,177,163)}╠${fgRgb(106,184,161)}═${fgRgb(94,190,159)}╣${fgRgb(81,196,157)}╚${fgRgb(69,203,156)}═${fgRgb(56,209,154)}╗${fgRgb(60,209,147)}║ ${fgRgb(86,202,128)}║${fgRgb(98,198,119)}║${fgRgb(111,195,110)}║${fgRgb(123,191,101)}║${fgRgb(136,188,91)}╠${fgRgb(149,185,82)}═${fgRgb(161,181,73)}╣${fgRgb(174,178,63)}║   ${fgRgb(224,164,26)}╚${fgRgb(237,160,17)}═${fgRgb(241,159,16)}╗${fgRgb(229,161,32)}╠${fgRgb(216,163,47)}═${fgRgb(204,165,63)}╣${fgRgb(192,167,78)}║${fgRgb(179,169,93)}╠${fgRgb(167,171,109)}╣  ${fgRgb(130,177,155)}║  ${fgRgb(93,183,202)}*  ${RESET}`,
+            `${BOLD}  ${fgRgb(219,127,178)}. ${fgRgb(194,139,174)}╚${fgRgb(181,146,173)}═${fgRgb(169,152,171)}╝${fgRgb(156,158,169)}╚${fgRgb(144,165,167)}═${fgRgb(131,171,165)}╝${fgRgb(119,177,163)}╩ ${fgRgb(94,190,159)}╩${fgRgb(81,196,157)}╚${fgRgb(69,203,156)}═${fgRgb(56,209,154)}╝${fgRgb(60,209,147)}╚${fgRgb(73,205,138)}═${fgRgb(86,202,128)}╝${fgRgb(98,198,119)}╝${fgRgb(111,195,110)}╚${fgRgb(123,191,101)}╝${fgRgb(136,188,91)}╩ ${fgRgb(161,181,73)}╩${fgRgb(174,178,63)}╩${fgRgb(186,174,54)}═${fgRgb(199,171,45)}╝ ${fgRgb(224,164,26)}╚${fgRgb(237,160,17)}═${fgRgb(241,159,16)}╝${fgRgb(229,161,32)}╩ ${fgRgb(204,165,63)}╩${fgRgb(192,167,78)}╩${fgRgb(179,169,93)}╚   ${fgRgb(130,177,155)}╩   ${fgRgb(81,185,217)}~ ${RESET}`,
+        ],
+    },
 ];
 
 /**
@@ -219,7 +293,7 @@ class Projects extends Shell.InteractiveCommand {
                 const links = [];
                 if (p.website) links.push(`Website: ${oscLink(p.website, p.website)}`);
                 if (p.github) links.push(`GitHub: ${oscLink(p.github, p.github)}`);
-                if (links.length) lines.push(`   ${links.join('  |  ')}`);
+                lines.push(`   ${links.length ? links.join('  |  ') : `${DIM}Not yet public${RESET}`}`);
                 lines.push('');
             });
             this.stdOut = lines.join('\n');
@@ -291,7 +365,11 @@ class Projects extends Shell.InteractiveCommand {
     _openActiveProject() {
         const proj = PROJECTS[this._activeTab];
         const target = proj.website || proj.github;
-        if(target && typeof window !== 'undefined' && typeof window.open === 'function') {
+        if(!target) {
+            this._status = 'Not yet public — no links available';
+            return;
+        }
+        if(typeof window !== 'undefined' && typeof window.open === 'function') {
             window.open(target, '_blank', 'noopener,noreferrer');
             this._status = `Opened ${target}`;
         }
@@ -459,6 +537,9 @@ class Projects extends Shell.InteractiveCommand {
             this._detailLinks[lines.length] = proj.github;
             lines.push(`  GitHub:  ${ghText}`);
         }
+        if (!proj.website && !proj.github) {
+            lines.push(`  ${DIM}Not yet public${RESET}`);
+        }
         lines.push('');
 
         return lines;
@@ -530,17 +611,27 @@ class Projects extends Shell.InteractiveCommand {
             help = ` ${this._status}`;
         } else {
             const prefix = ` ${BOLD}←/→${RESET}${INVERT} Tab  ${BOLD}1-${PROJECTS.length}${RESET}${INVERT} Jump  ${BOLD}↑/↓${RESET}${INVERT} Scroll  `;
+            const hasLink = Boolean(proj.website || proj.github);
             const openLabel = `${BOLD}o${RESET}${INVERT} Open`;
             const exitLabel = `${BOLD}q/^X${RESET}${INVERT} Exit`;
-            const openStart = visibleLength(prefix) + 1;
-            const openEnd = openStart + visibleLength(openLabel) - 1;
-            const exitStart = openEnd + 3;
-            const exitEnd = exitStart + visibleLength(exitLabel) - 1;
-            this._footerActions = [
-                { startCol: openStart, endCol: openEnd, action: () => { this._openActiveProject(); this._render(); } },
-                { startCol: exitStart, endCol: exitEnd, action: () => this._doExit() },
-            ];
-            help = `${prefix}${openLabel}  ${exitLabel}`;
+            if(hasLink) {
+                const openStart = visibleLength(prefix) + 1;
+                const openEnd = openStart + visibleLength(openLabel) - 1;
+                const exitStart = openEnd + 3;
+                const exitEnd = exitStart + visibleLength(exitLabel) - 1;
+                this._footerActions = [
+                    { startCol: openStart, endCol: openEnd, action: () => { this._openActiveProject(); this._render(); } },
+                    { startCol: exitStart, endCol: exitEnd, action: () => this._doExit() },
+                ];
+                help = `${prefix}${openLabel}  ${exitLabel}`;
+            } else {
+                const exitStart = visibleLength(prefix) + 1;
+                const exitEnd = exitStart + visibleLength(exitLabel) - 1;
+                this._footerActions = [
+                    { startCol: exitStart, endCol: exitEnd, action: () => this._doExit() },
+                ];
+                help = `${prefix}${exitLabel}`;
+            }
         }
         outputLines.push(`${INVERT}${padAnsi(help, cols)}${RESET}`);
 
