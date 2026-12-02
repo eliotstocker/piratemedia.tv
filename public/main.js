@@ -888,6 +888,26 @@ function init() {
             });
         });
 
+        if (term && term._el) {
+            term._el.addEventListener('click', (e) => {
+                const link = e.target && e.target.closest && e.target.closest('a[href="https://piratemedia.tv/projects"]');
+                if (!link) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (term.cli && term.cli.runningCommand) {
+                    setTimeout(() => {
+                        if (term.cli && term.cli.runningCommand) {
+                            term.sendKey('P');
+                        } else {
+                            term.onCommand('/projects');
+                        }
+                    }, 150);
+                } else {
+                    term.onCommand('/projects');
+                }
+            }, true);
+        }
+
         cmdFromHash(true);
     });
 

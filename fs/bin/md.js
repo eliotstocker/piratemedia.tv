@@ -26,7 +26,7 @@ class MD extends Shell.Command {
         }
 
         const cols = parseInt(this.context.getVar('COLUMNS'), 10) || 80;
-        const renderer = new TerminalRenderer({ width: cols });
+        const renderer = new TerminalRenderer({ width: Math.max(20, cols - 6), reflowText: true });
         const images = [];
 
         renderer.link = function(href, title, text) {
