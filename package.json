@@ -21,7 +21,7 @@
     "mdcv": "github:eliotstocker/mdcv"
   },
   "devDependencies": {
-    "brsh": "^3.11.4",
+    "brsh": "^3.11.5",
     "spellchecker-cli": "^6.0.2"
   }
 }

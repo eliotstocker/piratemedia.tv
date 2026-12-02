@@ -146,15 +146,11 @@ body {
 
 .inputArea {
     opacity: 0;
-    top: 0;
+    bottom: 0;
     left: 0;
-    right: auto;
     box-sizing: border-box;
-    width: 1px;
-    height: 1px;
-    font-size: 16px;
-    pointer-events: none;
-    background: transparent;
+    width: 100%;
+    background: #444;
     border: none;
     outline: 0;
 }
