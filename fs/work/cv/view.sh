@@ -1,43 +1,437 @@
 #!/bin/sh
 
-ask_continue() {
-  printf "Continue to next employment? [Y/n]: "
-  read answer
-  case "$answer" in
-    [Nn]*) return 1 ;;
+# Interactive TUI CV viewer for brsh
+
+mkdir -p /tmp
+CACHE_DIR="/tmp/cv_tui_cache"
+mkdir -p "$CACHE_DIR"
+
+NUM_SECTIONS=9
+SEC_NAME=""
+SEC_FILE=""
+REP_OUT=""
+TAB_HITBOXES=""
+
+set_sec_name() {
+  case "$1" in
+    1) SEC_NAME="Intro" ;;
+    2) SEC_NAME="Patterns" ;;
+    3) SEC_NAME="Attest" ;;
+    4) SEC_NAME="Snyk" ;;
+    5) SEC_NAME="Brandwatch" ;;
+    6) SEC_NAME="RTO" ;;
+    7) SEC_NAME="Freelance" ;;
+    8) SEC_NAME="Noonan" ;;
+    9) SEC_NAME="More" ;;
+    *) SEC_NAME="" ;;
   esac
-  return 0
 }
 
-echo "CV Version:"
-cat /work/cv/version
-cat /work/cv/updated
+set_sec_file() {
+  case "$1" in
+    3) SEC_FILE="/work/cv/employment/01-attest.md" ;;
+    4) SEC_FILE="/work/cv/employment/05-snyk.md" ;;
+    5) SEC_FILE="/work/cv/employment/10-brandwatch.md" ;;
+    6) SEC_FILE="/work/cv/employment/20-rto.md" ;;
+    7) SEC_FILE="/work/cv/employment/30-freelance.md" ;;
+    8) SEC_FILE="/work/cv/employment/40-noonan.md" ;;
+    *) SEC_FILE="" ;;
+  esac
+}
 
-echo "---"
+repeat_char() {
+  local ch="$1"
+  local count="$2"
+  REP_OUT=""
+  local chunk="$ch$ch$ch$ch$ch$ch$ch$ch"
+  while [ "$count" -ge 8 ]; do
+    REP_OUT="${REP_OUT}${chunk}"
+    count=$((count - 8))
+  done
+  while [ "$count" -gt 0 ]; do
+    REP_OUT="${REP_OUT}${ch}"
+    count=$((count - 1))
+  done
+}
 
-md /work/cv/title.md
-md /work/cv/contact.md
+CV_VER=$(cat /work/cv/version)
+CV_UPD=$(cat /work/cv/updated)
 
-imageviewer /work/cv/profile.jpg 40
-
-md /work/cv/info.md
-
-echo "|| Employment History ||"
-
-skip_employment=0
-for emp in /work/cv/employment/01-attest.md /work/cv/employment/05-snyk.md /work/cv/employment/10-brandwatch.md /work/cv/employment/20-rto.md /work/cv/employment/30-freelance.md /work/cv/employment/40-noonan.md; do
-  if [ "$skip_employment" = "0" ]; then
-    ask_continue || skip_employment=1
+render_section() {
+  local idx="$1"
+  local cols="$2"
+  local f="$CACHE_DIR/sec_${idx}_${cols}.txt"
+  if [ ! -f "$f" ]; then
+    case "$idx" in
+      1)
+        printf "\e[2mCV Version %s | Updated %s\e[0m\n\n" "$CV_VER" "$CV_UPD" > "$f"
+        md /work/cv/title.md >> "$f"
+        md /work/cv/contact.md >> "$f"
+        echo "" >> "$f"
+        imageviewer /work/cv/profile.jpg 36 >> "$f"
+        echo "" >> "$f"
+        ;;
+      2)
+        md /work/cv/info.md > "$f"
+        ;;
+      3|4|5|6|7|8)
+        set_sec_file "$idx"
+        md "$SEC_FILE" > "$f"
+        ;;
+      9)
+        md /work/cv/other.md > "$f"
+        echo "" >> "$f"
+        md /work/cv/references.md >> "$f"
+        echo "" >> "$f"
+        md /work/cv/footer.md >> "$f"
+        md /work/cv/download.md >> "$f"
+        ;;
+    esac
   fi
-  if [ "$skip_employment" = "0" ]; then
-    md "$emp"
+}
+
+render_tabs() {
+  local cur="$1"
+  local max_vis="$2"
+  local cols="$3"
+
+  local start="$cur"
+  local end="$cur"
+  set_sec_name "$cur"
+  local name_len=${#SEC_NAME}
+  local used=$((name_len + 5))
+
+  while true; do
+    local added=0
+    if [ "$start" -gt 1 ]; then
+      local prev=$((start - 1))
+      set_sec_name "$prev"
+      local p_len=${#SEC_NAME}
+      local pw=$((p_len + 5))
+      if [ $((used + pw + 4)) -le "$cols" ]; then
+        start="$prev"
+        used=$((used + pw))
+        added=1
+      fi
+    fi
+    if [ "$end" -lt "$NUM_SECTIONS" ]; then
+      local nxt=$((end + 1))
+      set_sec_name "$nxt"
+      local n_len=${#SEC_NAME}
+      local nw=$((n_len + 5))
+      if [ $((used + nw + 4)) -le "$cols" ]; then
+        end="$nxt"
+        used=$((used + nw))
+        added=1
+      fi
+    fi
+    if [ "$added" -eq 0 ]; then
+      break
+    fi
+  done
+
+  local tab_str=""
+  local col_pos=1
+  TAB_HITBOXES=""
+
+  if [ "$start" -gt 1 ]; then
+    tab_str="\e[1;38;2;0;192;255m<\e[0m "
+    TAB_HITBOXES="prev:1:2 "
+    col_pos=3
+  else
+    tab_str=" "
+    col_pos=2
   fi
+
+  local i="$start"
+  while [ "$i" -le "$end" ]; do
+    set_sec_name "$i"
+    local nlen=${#SEC_NAME}
+    local tab_w=$((nlen + 4))
+    local tab_end=$((col_pos + tab_w - 1))
+    TAB_HITBOXES="${TAB_HITBOXES}${i}:${col_pos}:${tab_end} "
+
+    if [ "$i" -eq "$cur" ]; then
+      tab_str="${tab_str}\e[1;48;2;0;192;255;38;2;10;10;10m ${i}:${SEC_NAME} \e[0m "
+    elif [ "$i" -le "$max_vis" ]; then
+      tab_str="${tab_str}\e[38;2;200;200;200m[${i}:${SEC_NAME}]\e[0m "
+    else
+      tab_str="${tab_str}\e[2m ${i}:${SEC_NAME} \e[0m "
+    fi
+    col_pos=$((tab_end + 2))
+    i=$((i + 1))
+  done
+
+  if [ "$end" -lt "$NUM_SECTIONS" ]; then
+    tab_str="${tab_str}\e[1;38;2;0;192;255m>\e[0m"
+    TAB_HITBOXES="${TAB_HITBOXES}next:${col_pos}:$((col_pos + 1))"
+  fi
+  printf "\e[2;1H${tab_str}"
+}
+
+handle_tab_click() {
+  local click_col="$1"
+  for box in $TAB_HITBOXES; do
+    local tid ts te
+    tid=$(printf "%s" "$box" | sed 's/^\([^:]*\):.*/\1/')
+    ts=$(printf "%s" "$box" | sed 's/^[^:]*:\([^:]*\):.*/\1/')
+    te=$(printf "%s" "$box" | sed 's/^[^:]*:[^:]*:\(.*\)/\1/')
+    if [ "$click_col" -ge "$ts" ] && [ "$click_col" -le "$te" ]; then
+      case "$tid" in
+        prev)
+          if [ "$CUR_SEC" -gt 1 ]; then
+            CUR_SEC=$((CUR_SEC - 1))
+            SCROLL_OFF=0
+          fi
+          ;;
+        next)
+          if [ "$CUR_SEC" -lt "$NUM_SECTIONS" ]; then
+            CUR_SEC=$((CUR_SEC + 1))
+            if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+              MAX_VISITED="$CUR_SEC"
+            fi
+            SCROLL_OFF=0
+          fi
+          ;;
+        *)
+          CUR_SEC="$tid"
+          if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+            MAX_VISITED="$CUR_SEC"
+          fi
+          SCROLL_OFF=0
+          ;;
+      esac
+      return 0
+    fi
+  done
+  return 1
+}
+
+draw_screen() {
+  local cur="$1"
+  local max_vis="$2"
+  local offset="$3"
+
+  local cols="${COLUMNS:-80}"
+  local rows="${LINES:-24}"
+  if [ "$cols" -lt 40 ]; then cols=40; fi
+  if [ "$rows" -lt 10 ]; then rows=10; fi
+
+  local body_h=$((rows - 6))
+  render_section "$cur" "$cols"
+  local f="$CACHE_DIR/sec_${cur}_${cols}.txt"
+  local total_lines
+  total_lines=$(sed -n '$=' "$f")
+  total_lines="${total_lines:-0}"
+
+  local max_offset=0
+  if [ "$total_lines" -gt "$body_h" ]; then
+    max_offset=$((total_lines - body_h))
+  fi
+  if [ "$offset" -gt "$max_offset" ]; then
+    offset="$max_offset"
+  fi
+  if [ "$offset" -lt 0 ]; then
+    offset=0
+  fi
+
+  set_sec_name "$cur"
+  local sec_name="$SEC_NAME"
+
+  local start_line=$((offset + 1))
+  local end_line=$((offset + body_h))
+  if [ "$end_line" -gt "$total_lines" ]; then
+    end_line="$total_lines"
+  fi
+
+  # Clear screen first
+  printf "\e[2J"
+
+  # Row 1: Title bar
+  local left_txt=" ELIOT STOCKER | CV v${CV_VER}"
+  local right_txt="Tour ${cur}/${NUM_SECTIONS}: ${sec_name} "
+  local left_len=${#left_txt}
+  local right_len=${#right_txt}
+  local pad=$((cols - 1 - left_len - right_len))
+  if [ "$pad" -lt 1 ]; then pad=1; fi
+  repeat_char " " "$pad"
+  printf "\e[1;1H\e[1;38;2;0;192;255m ELIOT STOCKER\e[0m\e[2m | CV v%s\e[0m%s\e[1;38;2;255;25;85m%s\e[0m" "$CV_VER" "$REP_OUT" "$right_txt"
+
+  # Row 2: Tabs
+  render_tabs "$cur" "$max_vis" "$((cols - 1))"
+
+  # Row 3: Top divider (trailing newline lands cursor at row 4, col 1)
+  repeat_char "━" "$((cols - 1))"
+  printf "\e[3;1H\e[38;2;60;70;85m%s\e[0m" "$REP_OUT"
+
+  # Body: rows 4 .. (rows - 3)
+  if [ "$total_lines" -gt 0 ]; then
+    sed -n "${start_line},${end_line}p" "$f"
+  fi
+
+  # Bottom divider at row (rows - 2)
+  local end_pos="$end_line"
+  if [ "$end_pos" -gt "$total_lines" ]; then
+    end_pos="$total_lines"
+  fi
+  local scroll_info=""
+  if [ "$total_lines" -le "$body_h" ]; then
+    scroll_info=" [All ${total_lines} lines] "
+  else
+    local pct_raw=$((end_pos * 100 / total_lines))
+    local pct
+    pct=$(printf "%s" "$pct_raw" | sed 's/\..*//')
+    local up_ind=""
+    local dn_ind=""
+    if [ "$offset" -gt 0 ]; then up_ind="^ "; fi
+    if [ "$end_pos" -lt "$total_lines" ]; then dn_ind=" v"; fi
+    scroll_info=" [${up_ind}${start_line}-${end_pos}/${total_lines} (${pct}%)${dn_ind}] "
+  fi
+
+  local si_len=${#scroll_info}
+  local b_pad=$((cols - 1 - si_len))
+  if [ "$b_pad" -lt 0 ]; then b_pad=0; fi
+  repeat_char "━" "$b_pad"
+  printf "\e[%s;1H\e[38;2;60;70;85m%s\e[0m\e[38;2;0;192;255m%s\e[0m" "$((rows - 2))" "$REP_OUT" "$scroll_info"
+
+  # Footer controls at row (rows - 1)
+  local next_lbl="Next"
+  if [ "$cur" -eq "$NUM_SECTIONS" ]; then
+    next_lbl="Finish"
+  fi
+  if [ "$cols" -ge 72 ]; then
+    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$next_lbl"
+  else
+    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;0;192;255m1-9\e[0m:Jump \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$next_lbl"
+  fi
+}
+
+# Enter alternate screen, hide cursor, enable SGR mouse tracking
+printf "\e[?1049h\e[?25l\e[?1000h\e[?1006h"
+
+CUR_SEC=1
+MAX_VISITED=1
+SCROLL_OFF=0
+
+while true; do
+  draw_screen "$CUR_SEC" "$MAX_VISITED" "$SCROLL_OFF"
+
+  COLS_NOW="${COLUMNS:-80}"
+  ROWS_NOW="${LINES:-24}"
+  if [ "$COLS_NOW" -lt 40 ]; then COLS_NOW=40; fi
+  if [ "$ROWS_NOW" -lt 10 ]; then ROWS_NOW=10; fi
+  BODY_H=$((ROWS_NOW - 6))
+  CUR_FILE="$CACHE_DIR/sec_${CUR_SEC}_${COLS_NOW}.txt"
+  TOT_L=$(sed -n '$=' "$CUR_FILE")
+  TOT_L="${TOT_L:-0}"
+  MAX_OFF=0
+  if [ "$TOT_L" -gt "$BODY_H" ]; then
+    MAX_OFF=$((TOT_L - BODY_H))
+  fi
+  if [ "$SCROLL_OFF" -gt "$MAX_OFF" ]; then
+    SCROLL_OFF="$MAX_OFF"
+  fi
+
+  readkey > "$CACHE_DIR/key"
+  key=$(cat "$CACHE_DIR/key")
+
+  case "$key" in
+    Enter)
+      if [ "$CUR_SEC" -lt "$NUM_SECTIONS" ]; then
+        CUR_SEC=$((CUR_SEC + 1))
+        if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+          MAX_VISITED="$CUR_SEC"
+        fi
+        SCROLL_OFF=0
+      else
+        break
+      fi
+      ;;
+    ArrowRight|n|l)
+      if [ "$CUR_SEC" -lt "$NUM_SECTIONS" ]; then
+        CUR_SEC=$((CUR_SEC + 1))
+        if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+          MAX_VISITED="$CUR_SEC"
+        fi
+        SCROLL_OFF=0
+      fi
+      ;;
+    ArrowLeft|b|p|h)
+      if [ "$CUR_SEC" -gt 1 ]; then
+        CUR_SEC=$((CUR_SEC - 1))
+        SCROLL_OFF=0
+      fi
+      ;;
+    ArrowDown|j|s)
+      if [ "$SCROLL_OFF" -lt "$MAX_OFF" ]; then
+        SCROLL_OFF=$((SCROLL_OFF + 1))
+      fi
+      ;;
+    ArrowUp|k|w)
+      if [ "$SCROLL_OFF" -gt 0 ]; then
+        SCROLL_OFF=$((SCROLL_OFF - 1))
+      fi
+      ;;
+    PageDown|Space|d)
+      SCROLL_OFF=$((SCROLL_OFF + BODY_H - 2))
+      if [ "$SCROLL_OFF" -gt "$MAX_OFF" ]; then
+        SCROLL_OFF="$MAX_OFF"
+      fi
+      ;;
+    PageUp|u)
+      SCROLL_OFF=$((SCROLL_OFF - BODY_H + 2))
+      if [ "$SCROLL_OFF" -lt 0 ]; then
+        SCROLL_OFF=0
+      fi
+      ;;
+    Home|g)
+      SCROLL_OFF=0
+      ;;
+    End|G)
+      SCROLL_OFF="$MAX_OFF"
+      ;;
+    1|2|3|4|5|6|7|8|9)
+      CUR_SEC="$key"
+      if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+        MAX_VISITED="$CUR_SEC"
+      fi
+      SCROLL_OFF=0
+      ;;
+    MOUSE:64:*)
+      SCROLL_OFF=$((SCROLL_OFF - 3))
+      if [ "$SCROLL_OFF" -lt 0 ]; then
+        SCROLL_OFF=0
+      fi
+      ;;
+    MOUSE:65:*)
+      SCROLL_OFF=$((SCROLL_OFF + 3))
+      if [ "$SCROLL_OFF" -gt "$MAX_OFF" ]; then
+        SCROLL_OFF="$MAX_OFF"
+      fi
+      ;;
+    MOUSE:0:*)
+      m_col=$(printf "%s" "$key" | sed 's/^MOUSE:[^:]*:\([^:]*\):.*/\1/')
+      m_row=$(printf "%s" "$key" | sed 's/^MOUSE:[^:]*:[^:]*:\(.*\)/\1/')
+      if [ "$m_row" -eq 2 ]; then
+        handle_tab_click "$m_col"
+      fi
+      ;;
+    P)
+      rm -rf "$CACHE_DIR"
+      printf "\e[?1000l\e[?1006l\e[?25h\e[?1049l"
+      /projects
+      exit 0
+      ;;
+    q|Q)
+      break
+      ;;
+  esac
 done
 
-md /work/cv/references.md
-md /work/cv/other.md
-md /work/cv/footer.md
-md /work/cv/download.md
+rm -rf "$CACHE_DIR"
+
+# Disable mouse tracking, show cursor & exit alternate screen
+printf "\e[?1000l\e[?1006l\e[?25h\e[?1049l"
 
 echo " "
 echo -e "\e[1;38;2;0;192;255mTip:\e[0m You can ask questions about my experience using in-browser AI \e[1;38;2;255;193;7m(Experimental)\e[0m:"
