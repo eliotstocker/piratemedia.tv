@@ -700,6 +700,121 @@ function initSidebarToggle() {
     }
 }
 
+function initTouchScroll(termInstance) {
+    const el = termInstance && termInstance._el;
+    if (!el) return;
+
+    let activeTouchId = null;
+    let startX = 0;
+    let startY = 0;
+    let lastY = 0;
+    let accumY = 0;
+    let isScrolling = false;
+
+    function getCellCoords(clientX, clientY) {
+        const rect = el.getBoundingClientRect();
+        const style = window.getComputedStyle(el);
+        const padLeft = parseFloat(style.paddingLeft) || 0;
+        const padTop = parseFloat(style.paddingTop) || 0;
+        const charRect = termInstance._charMeasure && termInstance._charMeasure.getBoundingClientRect();
+        const charW = (charRect && charRect.width) || 9;
+        const charH = (charRect && charRect.height) || 18;
+        const col = Math.max(1, Math.min(termInstance.cols || 80, Math.floor((clientX - rect.left - padLeft) / charW) + 1));
+        const row = Math.max(1, Math.min(termInstance.rows || 24, Math.floor((clientY - rect.top - padTop) / charH) + 1));
+        return { col, row, charH };
+    }
+
+    function emitScrollStep(scrollDown, col, row) {
+        const deltaY = scrollDown ? 100 : -100;
+        const hasMouseTracking = termInstance.parser && termInstance.parser.mouseTrackingMode !== 0;
+
+        if (hasMouseTracking && typeof termInstance.sendMouse === 'function') {
+            termInstance.sendMouse('wheel', { col, row, deltaY });
+            return;
+        }
+
+        if (termInstance.screen && termInstance.screen.isAltScreen) {
+            if (typeof termInstance.sendKey === 'function') {
+                termInstance.sendKey(scrollDown ? 'ArrowDown' : 'ArrowUp');
+            }
+            return;
+        }
+
+        if (termInstance.screen && typeof termInstance.screen.scrollViewport === 'function') {
+            termInstance.screen.scrollViewport(scrollDown ? -1 : 1);
+            if (termInstance.renderer && typeof termInstance.renderer.flushRender === 'function') {
+                termInstance.renderer.flushRender();
+            }
+        }
+    }
+
+    function findTouch(touchList, id) {
+        for (let i = 0; i < touchList.length; i++) {
+            if (touchList[i].identifier === id) return touchList[i];
+        }
+        return null;
+    }
+
+    el.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) {
+            activeTouchId = null;
+            isScrolling = false;
+            return;
+        }
+        const t = e.touches[0];
+        activeTouchId = t.identifier;
+        startX = t.clientX;
+        startY = t.clientY;
+        lastY = t.clientY;
+        accumY = 0;
+        isScrolling = false;
+    }, { passive: true });
+
+    el.addEventListener('touchmove', (e) => {
+        if (activeTouchId === null) return;
+        const t = findTouch(e.touches, activeTouchId);
+        if (!t) return;
+
+        const dx = t.clientX - startX;
+        const dy = t.clientY - startY;
+
+        if (!isScrolling) {
+            if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+                isScrolling = true;
+            } else {
+                return;
+            }
+        }
+
+        if (e.cancelable) {
+            e.preventDefault();
+        }
+
+        const stepY = t.clientY - lastY;
+        lastY = t.clientY;
+        accumY += stepY;
+
+        const { col, row, charH } = getCellCoords(t.clientX, t.clientY);
+        const stepPx = Math.max(12, charH);
+
+        while (Math.abs(accumY) >= stepPx) {
+            // Finger moving up (accumY < 0) scrolls content down
+            const scrollDown = accumY < 0;
+            emitScrollStep(scrollDown, col, row);
+            accumY += scrollDown ? stepPx : -stepPx;
+        }
+    }, { passive: false });
+
+    function resetTouch() {
+        activeTouchId = null;
+        isScrolling = false;
+        accumY = 0;
+    }
+
+    el.addEventListener('touchend', resetTouch, { passive: true });
+    el.addEventListener('touchcancel', resetTouch, { passive: true });
+}
+
 function init() {
     gaInit();
     startNoise();
@@ -749,8 +864,10 @@ function init() {
                     clientW = targetOffsetW - scrollbarW;
                 }
                 const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+                const topOffset = Math.max(0, elRect.top || 0);
+                const visibleH = Math.max(0, viewportH - topOffset);
                 const rawClientH = this._el.clientHeight || elRect.height;
-                const clientH = viewportH > 0 ? Math.min(rawClientH, viewportH) : rawClientH;
+                const clientH = visibleH > 0 ? Math.min(rawClientH, visibleH) : rawClientH;
 
                 const availableWidth = clientW - padLeft - padRight;
                 const availableHeight = clientH - padTop - padBottom;
@@ -795,11 +912,29 @@ function init() {
 
         globalThis.term = term;
 
-        window.addEventListener('resize', () => {
+        function syncVisualViewport() {
+            const mainContent = document.getElementById('main-content');
+            const vv = window.visualViewport;
+            if (mainContent && vv) {
+                mainContent.style.height = `${Math.round(vv.height)}px`;
+                mainContent.style.top = `${Math.round(vv.offsetTop || 0)}px`;
+            }
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+                window.scrollTo(0, 0);
+            }
             if (term && typeof term._measureAndSetSize === 'function') {
                 term._measureAndSetSize();
             }
-        });
+        }
+
+        window.addEventListener('resize', syncVisualViewport);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncVisualViewport);
+            window.visualViewport.addEventListener('scroll', syncVisualViewport);
+        }
+        syncVisualViewport();
+
+        initTouchScroll(term);
 
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {
