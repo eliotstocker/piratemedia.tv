@@ -749,8 +749,10 @@ function init() {
                     clientW = targetOffsetW - scrollbarW;
                 }
                 const viewportH = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+                const topOffset = Math.max(0, elRect.top || 0);
+                const visibleH = Math.max(0, viewportH - topOffset);
                 const rawClientH = this._el.clientHeight || elRect.height;
-                const clientH = viewportH > 0 ? Math.min(rawClientH, viewportH) : rawClientH;
+                const clientH = visibleH > 0 ? Math.min(rawClientH, visibleH) : rawClientH;
 
                 const availableWidth = clientW - padLeft - padRight;
                 const availableHeight = clientH - padTop - padBottom;
@@ -795,11 +797,27 @@ function init() {
 
         globalThis.term = term;
 
-        window.addEventListener('resize', () => {
+        function syncVisualViewport() {
+            const mainContent = document.getElementById('main-content');
+            const vv = window.visualViewport;
+            if (mainContent && vv) {
+                mainContent.style.height = `${Math.round(vv.height)}px`;
+                mainContent.style.top = `${Math.round(vv.offsetTop || 0)}px`;
+            }
+            if (window.scrollY !== 0 || window.scrollX !== 0) {
+                window.scrollTo(0, 0);
+            }
             if (term && typeof term._measureAndSetSize === 'function') {
                 term._measureAndSetSize();
             }
-        });
+        }
+
+        window.addEventListener('resize', syncVisualViewport);
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncVisualViewport);
+            window.visualViewport.addEventListener('scroll', syncVisualViewport);
+        }
+        syncVisualViewport();
 
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => {

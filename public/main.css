@@ -23,6 +23,7 @@ html {
     height: 100vh;
     height: 100dvh;
     width: 100vw;
+    overscroll-behavior: none;
 }
 
 body, html {
@@ -37,6 +38,7 @@ body, html {
     font-size: 19px;
     font-weight: 300;
     overflow: hidden;
+    overscroll-behavior: none;
     height: 100vh;
     height: 100dvh;
     width: 100vw;
@@ -46,6 +48,8 @@ body, html {
 }
 
 body {
+    position: fixed;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -108,9 +112,13 @@ body {
 
 #main-content {
     visibility: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
     width: 100vw;
     height: 100vh;
     height: 100dvh;
+    overflow: hidden;
 }
 
 #main-content.visible {
