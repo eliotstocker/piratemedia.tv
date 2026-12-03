@@ -1,6 +1,6 @@
 const colors = require('ansi-256-colors');
 
-const CHAR_HALF_BLOCK = String.fromCharCode(9604);
+const CHAR_HALF_BLOCK = '■';
 
 function printDouble(dataUri, width) {
     return new Promise((resolve, reject) => {

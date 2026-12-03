@@ -5,6 +5,54 @@ const chalk = require('chalk');
 // Force ANSI colours — chalk disables them when there is no TTY (e.g. browser)
 chalk.level = 3;
 
+function wrapAnsiLine(line, maxWidth) {
+    const ansiRe = /\x1b\]8;;[^\x07]*\x07|\x1b\[[0-9;]*m/g;
+    const visLen = (s) => s.replace(ansiRe, '').length;
+    if (visLen(line) <= maxWidth) return [line];
+
+    const indentMatch = line.match(/^(\s*(?:[-*+]|\d+\.)\s+|\s+)/);
+    const contIndent = indentMatch ? ' '.repeat(Math.min(indentMatch[1].length, Math.floor(maxWidth / 3))) : '';
+
+    // Tokenize into escape sequences, spaces, and words so escapes are never split or counted
+    const tokens = [];
+    let last = 0;
+    for (const m of line.matchAll(ansiRe)) {
+        if (m.index > last) tokens.push(...line.slice(last, m.index).match(/\S+|\s+/g) || []);
+        tokens.push(m[0]);
+        last = m.index + m[0].length;
+    }
+    if (last < line.length) tokens.push(...line.slice(last).match(/\S+|\s+/g) || []);
+
+    const out = [];
+    let cur = '';
+    let curVis = 0;
+    for (const tok of tokens) {
+        if (ansiRe.test(tok)) {
+            ansiRe.lastIndex = 0;
+            cur += tok;
+            continue;
+        }
+        ansiRe.lastIndex = 0;
+        if (/^\s+$/.test(tok)) {
+            if (curVis + tok.length <= maxWidth) {
+                cur += tok;
+                curVis += tok.length;
+            }
+            continue;
+        }
+        if (curVis > 0 && curVis + tok.length > maxWidth) {
+            out.push(cur);
+            cur = contIndent + tok;
+            curVis = contIndent.length + tok.length;
+        } else {
+            cur += tok;
+            curVis += tok.length;
+        }
+    }
+    if (cur) out.push(cur);
+    return out.length ? out : [line];
+}
+
 class MD extends Shell.Command {
     get requiresFilesystem() {
         return true;
@@ -52,8 +100,11 @@ class MD extends Shell.Command {
             return Promise.reject('cant parse markdown, is this a valid markdown file?');
         }
 
+        const maxW = Math.max(20, cols - 2);
+        const wrapOutput = (text) => text.split('\n').flatMap(l => wrapAnsiLine(l, maxW)).join('\n');
+
         if (images.length === 0) {
-            return Promise.resolve(output);
+            return Promise.resolve(wrapOutput(output));
         }
 
         const imgWidth = Math.min(cols, 24);
@@ -77,7 +128,7 @@ class MD extends Shell.Command {
             for (const { token, rendered } of results) {
                 output = output.replace(token, rendered);
             }
-            return output;
+            return wrapOutput(output);
         });
     }
 }
