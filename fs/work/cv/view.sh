@@ -255,10 +255,25 @@ draw_screen() {
   local right_txt="Tour ${cur}/${NUM_SECTIONS}: ${sec_name} "
   local left_len=${#left_txt}
   local right_len=${#right_txt}
-  local pad=$((cols - 1 - left_len - right_len))
-  if [ "$pad" -lt 1 ]; then pad=1; fi
-  repeat_char " " "$pad"
-  printf "\e[1;1H\e[1;38;2;0;192;255m ELIOT STOCKER\e[0m\e[2m | CV v%s\e[0m%s\e[1;38;2;255;25;85m%s\e[0m" "$CV_VER" "$REP_OUT" "$right_txt"
+  local html_lbl=" o:↗ Web CV "
+  if [ "$cols" -lt 86 ]; then
+    html_lbl=" o:↗ HTML "
+  fi
+  local html_len=${#html_lbl}
+  local pad=$((cols - 1 - left_len - 2 - html_len - right_len))
+  if [ "$pad" -ge 1 ]; then
+    HTML_BTN_S=$((left_len + 3))
+    HTML_BTN_E=$((HTML_BTN_S + html_len - 1))
+    repeat_char " " "$pad"
+    printf "\e[1;1H\e[1;38;2;0;192;255m ELIOT STOCKER\e[0m\e[2m | CV v%s\e[0m  \e[1;48;2;0;192;255;38;2;23;25;27m%s\e[0m%s\e[1;38;2;255;25;85m%s\e[0m" "$CV_VER" "$html_lbl" "$REP_OUT" "$right_txt"
+  else
+    HTML_BTN_S=0
+    HTML_BTN_E=0
+    pad=$((cols - 1 - left_len - right_len))
+    if [ "$pad" -lt 1 ]; then pad=1; fi
+    repeat_char " " "$pad"
+    printf "\e[1;1H\e[1;38;2;0;192;255m ELIOT STOCKER\e[0m\e[2m | CV v%s\e[0m%s\e[1;38;2;255;25;85m%s\e[0m" "$CV_VER" "$REP_OUT" "$right_txt"
+  fi
 
   # Row 2: Tabs
   render_tabs "$cur" "$max_vis" "$((cols - 1))"
@@ -417,6 +432,10 @@ while true; do
       download /cv.pdf Eliot_Stocker_CV.pdf
       STATUS_MSG="Downloading CV PDF..."
       ;;
+    o|O)
+      download /cv.html
+      STATUS_MSG="Opening HTML CV..."
+      ;;
     MOUSE:64:*)
       SCROLL_OFF=$((SCROLL_OFF - 3))
       if [ "$SCROLL_OFF" -lt 0 ]; then
@@ -432,7 +451,10 @@ while true; do
     MOUSE:0:*)
       m_col=$(printf "%s" "$key" | sed 's/^MOUSE:[^:]*:\([^:]*\):.*/\1/')
       m_row=$(printf "%s" "$key" | sed 's/^MOUSE:[^:]*:[^:]*:\(.*\)/\1/')
-      if [ "$m_row" -eq 2 ]; then
+      if [ "$m_row" -eq 1 ] && [ "$HTML_BTN_S" -gt 0 ] && [ "$m_col" -ge "$HTML_BTN_S" ] && [ "$m_col" -le "$HTML_BTN_E" ]; then
+        download /cv.html
+        STATUS_MSG="Opening HTML CV..."
+      elif [ "$m_row" -eq 2 ]; then
         handle_tab_click "$m_col"
       elif [ "$m_row" -eq "$((ROWS_NOW - 1))" ] && [ "$m_col" -ge "$PDF_BTN_S" ] && [ "$m_col" -le "$PDF_BTN_E" ]; then
         download /cv.pdf Eliot_Stocker_CV.pdf

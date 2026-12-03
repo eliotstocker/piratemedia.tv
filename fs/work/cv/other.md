@@ -18,11 +18,17 @@ Whilst my focus is squarely on leadership, I'm not at all afraid to get my hands
 
 <pb></pb>
 
+## Selected Projects
+
+Alongside IoT open source work (SmartThings, Hubitat), I build agentic developer tooling and systems software across Go, Rust, TypeScript, and JavaScript. See all [Projects & Open Source work](https://piratemedia.tv/projects):
+
+* **[VibeStackR](https://vibestac.kr)** *(JavaScript / MCP)* — Portable TUI, task runner, and MCP server for dependency-ordered local dev stacks with AI agent observability.
+* **[VibeBackR](https://vibebac.kr)** *(Go / MCP / REST)* — zero-config agentic backend with OAuth, document collections, and semantic vector search.
+* **[MetaStackR](https://metastac.kr)** *(Go)* & **[DeployStackr](https://deploystac.kr)** *(Svelte / Go / TypeScript)* — meta-repo Git submodule orchestration with topological stacked PR merges, plus lightweight GitOps environment promotion.
+* **[WebappOperator](https://github.com/eliotstocker/WebappOperator)** *(Go / Kubernetes)* — Kubernetes-native operator serving SPAs directly from OCI registry artefacts.
+* **[VibOS](https://github.com/eliotstocker)** *(Rust / AArch64)* & **[brsh](https://eliotstocker.github.io/Brsh-JS/)** *(JavaScript / WASM)* — Bare-metal AArch64 AI-native OS in Rust, and the POSIX-like browser shell & VT100 terminal powering this site.
+
 ## Outside of Work
-
-I contribute to a number of open source communities, mostly in recent years IoT applications and drivers for systems like SmartThings and Hubitat. Not only do I enjoy giving back to the open source community, but it also keeps my coding skills sharp while my day-to-day focus remains on leadership.
-
-Check out some of my recent [Projects & Open Source work](https://piratemedia.tv/projects).
 
 My wife and I are avid climbers. You will find me at the local bouldering gym every week.
 

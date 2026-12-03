@@ -7,7 +7,7 @@
     "start": "npx http-server",
     "build": "npm run build:fs && npm run build:cv && npm run build:routes",
     "build:fs": "exportFileSystem ./fs --compress -h -o public/fs.brfs",
-    "build:cv": "mdcv ./fs/work/cv --theme vibestackr -o ./public",
+    "build:cv": "mdcv ./fs/work/cv --theme vibestackr -o ./public && sleep 1 && mdcv ./fs/work/cv --theme vibestackr --html -o ./public",
     "build:routes": "mkdir -p public/projects public/cv && cp public/index.html public/projects/index.html && cp public/index.html public/cv/index.html",
     "test:spelling": "spellchecker --files 'fs/work/**/*.md' '!fs/work/help.md' -l en-GB -d dictionary.txt",
     "test": "echo \"Error: no test specified\" && exit 1"
