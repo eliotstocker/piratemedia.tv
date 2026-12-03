@@ -11,6 +11,9 @@ SEC_NAME=""
 SEC_FILE=""
 REP_OUT=""
 TAB_HITBOXES=""
+PDF_BTN_S=0
+PDF_BTN_E=0
+STATUS_MSG=""
 
 set_sec_name() {
   case "$1" in
@@ -275,7 +278,9 @@ draw_screen() {
     end_pos="$total_lines"
   fi
   local scroll_info=""
-  if [ "$total_lines" -le "$body_h" ]; then
+  if [ -n "$STATUS_MSG" ]; then
+    scroll_info=" [${STATUS_MSG}] "
+  elif [ "$total_lines" -le "$body_h" ]; then
     scroll_info=" [All ${total_lines} lines] "
   else
     local pct_raw=$((end_pos * 100 / total_lines))
@@ -300,9 +305,17 @@ draw_screen() {
     next_lbl="Finish"
   fi
   if [ "$cols" -ge 72 ]; then
-    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$next_lbl"
+    local prefix=" Enter ${next_lbl}  ←/→ Tab  ↑/↓ Scroll  Space/u Page  1-9 Jump  "
+    local prefix_len=${#prefix}
+    PDF_BTN_S=$((prefix_len + 1))
+    PDF_BTN_E=$((prefix_len + 5))
+    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;0;192;255md\e[0m PDF  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$next_lbl"
   else
-    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;0;192;255m1-9\e[0m:Jump \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$next_lbl"
+    local prefix=" Enter:${next_lbl} ←/→:Tab ↑/↓:Scroll "
+    local prefix_len=${#prefix}
+    PDF_BTN_S=$((prefix_len + 1))
+    PDF_BTN_E=$((prefix_len + 5))
+    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;0;192;255md\e[0m:PDF \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$next_lbl"
   fi
 }
 
@@ -334,6 +347,7 @@ while true; do
 
   readkey > "$CACHE_DIR/key"
   key=$(cat "$CACHE_DIR/key")
+  STATUS_MSG=""
 
   case "$key" in
     Enter)
@@ -372,7 +386,7 @@ while true; do
         SCROLL_OFF=$((SCROLL_OFF - 1))
       fi
       ;;
-    PageDown|Space|d)
+    PageDown|Space)
       SCROLL_OFF=$((SCROLL_OFF + BODY_H - 2))
       if [ "$SCROLL_OFF" -gt "$MAX_OFF" ]; then
         SCROLL_OFF="$MAX_OFF"
@@ -397,6 +411,10 @@ while true; do
       fi
       SCROLL_OFF=0
       ;;
+    d|D)
+      download /cv.pdf Eliot_Stocker_CV.pdf
+      STATUS_MSG="Downloading CV PDF..."
+      ;;
     MOUSE:64:*)
       SCROLL_OFF=$((SCROLL_OFF - 3))
       if [ "$SCROLL_OFF" -lt 0 ]; then
@@ -414,6 +432,9 @@ while true; do
       m_row=$(printf "%s" "$key" | sed 's/^MOUSE:[^:]*:[^:]*:\(.*\)/\1/')
       if [ "$m_row" -eq 2 ]; then
         handle_tab_click "$m_col"
+      elif [ "$m_row" -eq "$((ROWS_NOW - 1))" ] && [ "$m_col" -ge "$PDF_BTN_S" ] && [ "$m_col" -le "$PDF_BTN_E" ]; then
+        download /cv.pdf Eliot_Stocker_CV.pdf
+        STATUS_MSG="Downloading CV PDF..."
       fi
       ;;
     P)
