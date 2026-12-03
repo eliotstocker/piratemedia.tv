@@ -328,10 +328,39 @@ draw_screen() {
   PDF_BTN_E=$((1 + pdf_len))
 
   if [ "$cols" -ge 78 ]; then
+    local next_txt="Enter ${next_lbl}"
+    local mid1="  ←/→ Tab  ↑/↓ Scroll  "
+    local page_txt="Space/u Page"
+    local mid2="  1-9 Jump  "
+    local quit_txt="q Quit"
+    NEXT_BTN_S=$((PDF_BTN_E + 3))
+    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
+    PAGE_BTN_S=$((NEXT_BTN_E + 1 + ${#mid1}))
+    PAGE_BTN_E=$((PAGE_BTN_S + ${#page_txt} - 1))
+    QUIT_BTN_S=$((PAGE_BTN_E + 1 + ${#mid2}))
+    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   elif [ "$cols" -ge 64 ]; then
+    local next_txt="Enter ${next_lbl}"
+    local mid_64="  ←/→ Tab  ↑/↓ Scroll  1-9 Jump  "
+    local quit_txt="q Quit"
+    NEXT_BTN_S=$((PDF_BTN_E + 3))
+    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
+    PAGE_BTN_S=0
+    PAGE_BTN_E=0
+    QUIT_BTN_S=$((NEXT_BTN_E + 1 + ${#mid_64}))
+    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   else
+    local next_txt="Enter:${next_lbl}"
+    local mid_sm=" ←/→:Tab ↑/↓:Scroll "
+    local quit_txt="q:Quit"
+    NEXT_BTN_S=$((PDF_BTN_E + 2))
+    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
+    PAGE_BTN_S=0
+    PAGE_BTN_E=0
+    QUIT_BTN_S=$((NEXT_BTN_E + 1 + ${#mid_sm}))
+    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   fi
 }
@@ -456,9 +485,32 @@ while true; do
         STATUS_MSG="Opening HTML CV..."
       elif [ "$m_row" -eq 2 ]; then
         handle_tab_click "$m_col"
-      elif [ "$m_row" -eq "$((ROWS_NOW - 1))" ] && [ "$m_col" -ge "$PDF_BTN_S" ] && [ "$m_col" -le "$PDF_BTN_E" ]; then
-        download /cv.pdf Eliot_Stocker_CV.pdf
-        STATUS_MSG="Downloading CV PDF..."
+      elif [ "$m_row" -eq "$((ROWS_NOW - 1))" ]; then
+        if [ "$m_col" -ge "$PDF_BTN_S" ] && [ "$m_col" -le "$PDF_BTN_E" ]; then
+          download /cv.pdf Eliot_Stocker_CV.pdf
+          STATUS_MSG="Downloading CV PDF..."
+        elif [ "$NEXT_BTN_S" -gt 0 ] && [ "$m_col" -ge "$NEXT_BTN_S" ] && [ "$m_col" -le "$NEXT_BTN_E" ]; then
+          if [ "$CUR_SEC" -lt "$NUM_SECTIONS" ]; then
+            CUR_SEC=$((CUR_SEC + 1))
+            if [ "$CUR_SEC" -gt "$MAX_VISITED" ]; then
+              MAX_VISITED="$CUR_SEC"
+            fi
+            SCROLL_OFF=0
+          else
+            break
+          fi
+        elif [ "$PAGE_BTN_S" -gt 0 ] && [ "$m_col" -ge "$PAGE_BTN_S" ] && [ "$m_col" -le "$PAGE_BTN_E" ]; then
+          if [ "$SCROLL_OFF" -ge "$MAX_OFF" ]; then
+            SCROLL_OFF=0
+          else
+            SCROLL_OFF=$((SCROLL_OFF + BODY_H - 2))
+            if [ "$SCROLL_OFF" -gt "$MAX_OFF" ]; then
+              SCROLL_OFF="$MAX_OFF"
+            fi
+          fi
+        elif [ "$QUIT_BTN_S" -gt 0 ] && [ "$m_col" -ge "$QUIT_BTN_S" ] && [ "$m_col" -le "$QUIT_BTN_E" ]; then
+          break
+        fi
       fi
       ;;
     P)
