@@ -25,7 +25,7 @@ set_sec_name() {
     6) SEC_NAME="RTO" ;;
     7) SEC_NAME="Freelance" ;;
     8) SEC_NAME="Noonan" ;;
-    9) SEC_NAME="More" ;;
+    9) SEC_NAME="About Me" ;;
     *) SEC_NAME="" ;;
   esac
 }
