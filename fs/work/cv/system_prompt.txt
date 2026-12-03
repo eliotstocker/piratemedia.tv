@@ -32,33 +32,25 @@ There are many patterns out there; however, I have found a constantly evolving t
 * __Director of New Ventures__: Jan 2026 - Present
 
 ## Company
-A leader in self-serve research and insights tooling, Attest sets itself apart from the competition by pairing state-of-the-art technology with a team of caring and knowledgeable research and insights professionals.
-Attest's key aim is to make research effortless and minimise the time from question to answer from counting in days/weeks, down to minutes/hours.
+A self-serve research and insights platform aiming to cut the time from question to answer from days/weeks down to minutes/hours.
 
 ## Stack
-When I joined Attest in 2023 the company had an eclectic mix of application principles, languages, and styles.
+When I joined in 2023, Attest had an eclectic mix of languages and application patterns. A major focus of mine was architectural simplification — both to help engineers navigate a cohesive platform and to enable AI coding tools to understand and write consistent services across it.
 
-A good portion of my time over the years here was dedicated to architectural simplification, initially to help engineers navigate the codebase and write a cohesive platform, but increasingly also to enable AI coding solutions to more effectively understand the platform as a whole, and write consistent applications that any engineer could parse and understand.
-
-The platform today consists of Spring Boot Java Applications as the main surface, with core proprietary libraries that enable engineers to focus on problem solving and not application security and wiring. This sits in a Service-oriented architecture, with the vision always being a small, agile stack of services that are composable and extensible. On top of Java/Spring Boot applications the stack is rounded out by a handful of Python applications, these primarily serve as AI/ML services as the pace of innovation in this space is generally higher than in the Java world, at least for the time being.
-Postgres forms the vast majority of the storage, with Kafka in place for async flows and Kubernetes in AWS as the Infra/Orchestration layer.
-
-A key callout for the stack at Attest is the Contract-driven approach: all backend handler code (and much of the frontend API client code) is generated from contracts, not only enforcing security and endpoint standards, but building a contract-first organisation through coding practice.
+Today the platform is a service-oriented architecture of Java/Spring Boot services (backed by core proprietary libraries handling security and wiring) alongside Python AI/ML services where the pace of innovation demands it. Data and async flows run on Postgres and Kafka on AWS Kubernetes. Backend handlers and most frontend API clients are generated from contracts, enforcing security and endpoint standards through a contract-first practice.
 
 ## Role
-My role at Attest has been a true pleasure, with no two days being the same. I have done everything from managing ICs directly, managers reporting to me, building entirely new products with a small agile squad, to regularly hosting the company's all-hands.
+As a member of the Senior Leadership Team — and leading Product and Technology alongside the Director of Product and CTPO — I've taken a holistic approach to both people and technical leadership, managing ICs and managers directly while regularly hosting company all-hands.
 
-I have been a member of the Senior Leadership team throughout my time at Attest, as well as leading Product and Technology alongside the Director of Product and the CTPO, this has given me the ability to take a holistic approach to both team leadership and technical/architectural leadership.
+Initially I focused on driving engineering efficiency through aggressive architectural refactoring with a previously risk-averse team. As the industry shifted, that evolved into deeply integrating AI into our engineering practice, product, and wider company.
 
-Initially a lot of my day to day has been dedicated to creating small but significant change in the organisation through driving engineering efficiency, parts of this were pushing the risk averse team through aggressive architectural refactoring, this then shifted with the changes in the industry to consider not only how do we get the most out of our ICs, but then how do we deeply integrate AI into our engineering practice, product, and the company as a whole.
-
-I was honoured to be given the opportunity to build and launch an entirely new product for Attest at the beginning of 2026, the first entirely new offering that Attest had put into the market since the start of the company 10 years prior. I led a very small team of engineers deep in agentic engineering, to build what would become Explore, an AI Moderated Interview platform, from a blank page to internal testing within 3 months, and into external beta before the first half of 2026 was over. Finishing out 2026 after handing off the fledgling product to a new team to continue to build and maintain, I then set my sights on how taking the learnings around pace and launching a second offering could shape our platform direction and agentic engineering practice. Factory Models, Platform 2.0, Security and Auditing all became key focuses when looking at how to build the next version of Attest.
+At the start of 2026 I led a small squad deep in agentic engineering to build **Explore**, Attest's AI Moderated Interview platform and first brand-new product in 10 years — going from blank page to internal testing in 3 months and external beta within 6 months. After handing Explore over to a dedicated team, I shifted focus to applying that pace across the wider platform: Factory Models, Platform 2.0, Security, and Auditing.
 
 ## Personal Highlights
 
-* Designed a DSL that is used platform-wide today for survey data filtration
-* Responsible for the team that built out AI "CoPilot" agentic platform use
-* Ran the team that built the AI Moderated Interviews product within 6 months.
+* Designed a DSL used platform-wide today for survey data filtration
+* Led the team that built out our AI "CoPilot" agentic platform capabilities
+* Took **Explore** (AI Moderated Interviews) from blank page to external beta in under 6 months
 
 # Snyk
 
@@ -66,25 +58,15 @@ I was honoured to be given the opportunity to build and launch an entirely new p
 * __Senior Engineering Manager__: Feb 2022 - Dec 2022
 
 ## Company
-The name in developer-first security tooling, Snyk is a unicorn startup that has achieved so much in its first 7 years and has grown to become a very well-used suite of tools within the engineering community.
-Whilst my time at Snyk has been relatively short, I'm happy to have been able to work with such an amazing global pool of talent.
-Snyk is the fastest-paced organisation that I have worked in, and I found many lessons in the challenges, changes and problems that hyper-growth in these types of scale-ups brings.
+A developer-first security unicorn and the fastest-paced hyper-growth organisation I've worked in.
 
 ## Stack
-The Snyk platform primarily consists of JavaScript/TypeScript, NodeJS and Golang with PostgreSQL, MongoDB and Kafka. I have mostly worked with teams in the Golang, Envoy Proxy, Kafka, Terraform, and Kubernetes spaces, but have also touched areas such as PostgreSQL, BigQuery and more.
+Primarily JavaScript/TypeScript, NodeJS, and Golang with PostgreSQL, MongoDB, Kafka, BigQuery, Envoy Proxy, Terraform, and Kubernetes. My teams focused mainly on Golang, Envoy Proxy, Kafka, Terraform, and Kubernetes.
 
 ## Role
-Over my time at Snyk I managed several teams, under a number of directors.
-Upon starting at Snyk I was tasked with managing an established team of engineers focused on internal tools, and responsible for platform governance.
-I was later asked to help form the Foundation group focusing on foundational platform-wide technologies such as authorisation, authentication, inter-service communication, and more. Here I took on the role of building and managing two of the group's three new teams.
-Later the Data Infrastructure team that I had created in Foundation moved into a new group in order to help establish a vertically integrated data pipeline along with the Data Products division, with a view to enabling internal engineers to more easily visualise and report on data flowing through the platform.
+I started at Snyk managing an established internal tools team focused on platform governance, before co-founding the Foundation group — building and managing two of its three new teams covering core authentication, authorisation, and inter-service communication.
 
-Unfortunately due to changes in the economic landscape, Snyk had to make some hard cuts of ≈15% of its workforce at the end of 2022, and I was affected by these changes.
-
-## Personal Highlights
-
-* Co-founded the Foundation engineering group, building and leading two new teams responsible for core platform authentication, authorization, and inter-service communication
-* Established the Data Infrastructure team, creating a vertically integrated pipeline to empower internal teams to visualise and query platform telemetry
+Later, the Data Infrastructure team I had built in Foundation moved into a new group with Data Products to establish a vertically integrated data pipeline for platform telemetry and internal reporting. At the end of 2022, Snyk reduced its workforce by ≈15% due to the economic climate, and my role was affected.
 
 # Brandwatch
 
@@ -93,61 +75,38 @@ Unfortunately due to changes in the economic landscape, Snyk had to make some ha
 * __Senior Software Engineer__: Aug 2018 - Oct 2019
 
 ## Company
-As Brandwatch grew to become one of the big names in social listening, I grew alongside the company. From joining in 2018 there were around 200-250 people worldwide, through to merging with Crimson Hexagon in 2019 when the company nearly doubled in size, through to the company being acquired by Cision in 2021 joining a workforce of over 5,000, over 1,000 of whom landed in the Brandwatch Social Division.
-Being the largest company I had worked for to date, I was fortunate enough to work with many great people around the world, across multiple products, and technologies.
+A leading social listening platform that grew during my time there from ~250 people (2018), through the Crimson Hexagon merger (2019), to being acquired by Cision (2021) as part of a 5,000+ person organisation.
 
 ## Stack
-The Brandwatch stack is large and varied, I have mostly spent my time in JavaScript, Java, Kubernetes, Docker and PostgreSQL based software engineering whilst at Brandwatch, but also brushing up against some Python, Go, Lucene and other technologies within my time at the company.
-One example stack within the organisation is for a product called "Vizia". This consists of a micro-service architecture of mostly NodeJS backend services and React Frontends, with PostgreSQL and Redis for data storage. All of this is deployed to Kubernetes on Google Kubernetes Engine, with test, build and deployment running in Concourse from a GitHub-hosted monorepo.
+Predominantly JavaScript, Java, Kubernetes, Docker, and PostgreSQL, alongside Python, Go, and Lucene. For example, the Vizia product ran a micro-service architecture of NodeJS backend services and React Frontends with PostgreSQL and Redis on Google Kubernetes Engine, built and deployed via Concourse from a GitHub monorepo.
 
 ## Role
-I joined as a Senior Engineer to look at some low level technical problems, and gain better insight into the organisation as a whole. This was great to get a real understanding of the core technologies that Brandwatch products are built on, and appreciate what it takes to build and support an application of this maturity and scale.
-I spent some time thinking hard about devex, completely rebuilding both the devops pipelines and the developer experience for the widget system within the "Vizia" product. After a year contributing individually it was clear that it was time to get back into Leadership. I was very fortunate to be trusted to take on the team that I had been a part of as Director of Engineering.
+I joined as a Senior Engineer to tackle low-level technical challenges, rebuilding the devops pipelines and widget developer experience for "Vizia". After a year contributing individually, I stepped up to Director of Engineering for the team.
 
-Over time this role morphed into Directing the overall pushed and shared insights technical strategy within Brandwatch. With teams focused on both [Vizia](https://www.brandwatch.com/products/vizia/) and parts of the [Consumer Research](https://www.brandwatch.com/products/consumer-research/) product, this role was very varied, including everything from large architectural decisions all the way down to managing day-to-day bug fixes and tweaks. Managing this tribe felt like a good fit for my technical, architectural, and leadership skills.
-
-In early 2021 engineering re-organised; at this time I was focused on organisational efficiency and how to better resource internal developer experience. After working with leadership and writing a number of proposals we created the Developer Platform tribe, reporting directly to the CTO, focusing on CI/CD, observability and tooling at first with scope to move beyond this in the future.
+My scope expanded to directing technical strategy across pushed and shared insights for both [Vizia](https://www.brandwatch.com/products/vizia/) and parts of [Consumer Research](https://www.brandwatch.com/products/consumer-research/), spanning major architectural decisions down to day-to-day delivery. Following an early 2021 re-org, I worked with leadership to propose and found the Developer Platform tribe — reporting directly to the CTO and focused on CI/CD, observability, and internal developer tooling.
 
 ## Personal Highlights
 
-* Collaborated with research and data science teams to integrate early LLMs (GPT-1, later GPT-2) for entity disambiguation across our core product offering
+* Collaborated with research and data science teams to integrate early LLMs (GPT-1, later GPT-2) for entity disambiguation across our core product
 * Partnered with Product to deliver advanced analytical tooling, including time-series decomposition via FFTs and statistical significance testing using Fisher's Exact Test
-* Proposed and founded the Developer Platform tribe, establishing dedicated CI/CD, observability, and internal tooling teams reporting directly to the CTO
 
 # RTObjects
 
 ## Positions Held
 * __Chief Technical Officer__: Jun 2017 - Aug 2018
 
-## Company
-Founded by games industry veterans from BigBit Games and Black Rock Studios, and backed by [Collider Accelerator](https://www.collider.io/) this AdTech startup built a Real-time 3D application streaming platform, delivering 3D interactive visuals from existing game engines (Unity, Unreal, and more) to an engaged audience, in adverts, webpages, and in app.
+## Summary
+Founded by games industry veterans and backed by [Collider Accelerator](https://www.collider.io/), RTObjects built a real-time 3D cloud streaming platform delivering interactive Unity and Unreal visuals directly into ads, webpages, and apps.
+
+Initially engaged as a consultant to design the R&D prototype, I joined permanently as CTO after a year. I led core platform development, managed the in-house team and contractors, documented IP for patents, and worked directly with clients and investors.
 
 ## Stack
-A frontend JavaScript client library was built for embedding into websites and apps; this interacted with a routing and analytics API layer written in PHP, responsible for routing incoming traffic from the frontend to specific servers with availability to stream the requested application.
-
-The infrastructure used a scalable Ansible Windows Server deployment system running a custom Java application server, connecting directly to frontend users over one of a number of protocols to provide hyper low latency streams and listen for user input.
-
-On the content creation side we built a Unity implementation library written in C# to allow direct control from the client, this allows mouse/keyboard input as well as direct API integration (for instance a web interface could pick a colour which could then be applied to a shader in engine). A tool set was also built for Unreal Engine and generic binary applications.
-
-## Role
-This exciting and challenging relationship began when I was engaged by the company as a consultant. The R&D project was to help design the basis of a fully interactive real-time streaming solution, delivered from the cloud to any device in browser. After working with RTObjects for a year as a freelancer, I was asked to join the team in the permanent position of CTO.
-
-As a member of a small team, my responsibilities were wide-ranging, from documenting IP for patents etc, to leading the development of core technology for the platform and managing the in house creative and development team as well as contractors.
-
-Outside of development and resource management, I also frequently attended client meetings to discuss technical needs and implementation, as well as meeting regularly with investors to provide them with technology and company development updates.
+JavaScript client library for embedding into websites and apps, PHP routing/analytics API, custom low-latency Java application server deployed on Windows Server via Ansible, and C# Unity (plus Unreal/generic binary) tool sets for live client-to-engine control.
 
 # Self Employed | Freelance Business
 
 ## Role
-After leaving Noonan Media I felt it best to go it alone for a while and focus on project-based work whilst forging new long-lasting relationships with clients.
-
-I was able to take my experience of working directly with clients in previous roles and transform that into a successful freelance business where I built up a roster of frequently returning clients for software engineering and consultancy work.
-
-Much of the work I took on was centred around infrastructure consultancy, platform development, and research and development.
-
-I was lucky to work on quite a range of products and technologies, including Java, PHP, NodeJS, SQL, C++, Unity and more.
-
-Working as a freelancer, I met the team from RTObjects when they engaged me to do the initial research and development for their platform, at which stage they had a rough proof of concept.
+After Noonan Media I ran a freelance consultancy focused on infrastructure, platform development, and R&D for a roster of returning clients across Java, PHP, NodeJS, SQL, C++, and Unity. During this period I was engaged by RTObjects to lead the initial R&D for their cloud streaming platform, which led to joining as CTO.
 
 # Noonan Media
 
@@ -155,23 +114,13 @@ Working as a freelancer, I met the team from RTObjects when they engaged me to d
 * __Chief Technical Officer__: Dec 2012 - May 2016
 * __Head of Engineering__: Nov 2010 - Dec 2012
 
-## Company
-A multimedia platform ingesting text, image, video and audio, both live and on demand.
-The company’s main product was a cloud based live video and audio production suite. This allowed live production of video or audio channels including live and uploaded content ingestion, overlays, ads, and more.
+## Summary
+Joining in 2010 when the company ran hardware boxes streaming live venue audio, I overhauled the user experience before pivoting with the board to build a cloud-based live video and audio production suite (ingestion, overlays, ads, and on-demand playback).
+
+I managed an in-house and contractor team across iOS, Android, Frontend, and Backend while staying hands-on with core architecture, board strategy, and client delivery.
 
 ## Stack
-Noonan Media's Multimedia platform utilised a PHP backend with MongoDB data storage backed by Elasticsearch indexing, we created a custom Java real-time data ingestion pipeline to maintain up-to-date and performant indexing and long term storage.
-Applications ingesting and consuming content were created for iOS, Android, Windows and MacOS, some utilising the Apache Flex cross-platform development framework and others developed with native code.
-Chef was used as a server orchestration layer.
-
-## Role
-When I began this long-term role in 2010 the company had a very small stack of technology, these were mainly hardware boxes to live stream audio from live music venues to the web. Initially my role was to oversee updating existing interfaces and overhaul the full user experience to make the user journey more fluid.
-
-Over time, the other board members and I decided to pivot the company towards creating cloud and mobile app based streaming solutions.
-
-I was responsible for a team of iOS, Android, Frontend, and Backend developers, both in-house and contractors. We architected, built and deployed a next generation media platform, one that would be content agnostic, pulling in audio, video, text and images, live or on demand.
-
-Whilst much of my time was spent meeting clients, working with the board, and managing a growing engineering team, I was still able to spend time on the ground with the team helping solve hard architectural and engineering problems.
+PHP backend, MongoDB, Elasticsearch, custom Java real-time ingestion pipeline, Chef server orchestration, and native/Apache Flex apps for iOS, Android, Windows, and MacOS.
 
 ## Profile
 
@@ -191,7 +140,15 @@ Platform and Contracts are words that I'm sure many have tired of hearing from m
 
 Whilst my focus is squarely on leadership, I'm not at all afraid to get my hands dirty; you won't find me shying away from helping members of my teams solve complex problems.
 
+## Selected Projects
 
+Alongside IoT open source work (SmartThings, Hubitat), I build agentic developer tooling and systems software across Go, Rust, TypeScript, and JavaScript. See all [Projects & Open Source work](https://piratemedia.tv/projects):
+
+* **[VibeStackR](https://vibestac.kr)** *(JavaScript / MCP)* — Portable TUI, task runner, and MCP server for dependency-ordered local dev stacks with AI agent observability.
+* **[VibeBackR](https://vibebac.kr)** *(Go / MCP / REST)* — zero-config agentic backend with OAuth, document collections, and semantic vector search.
+* **[MetaStackR](https://metastac.kr)** *(Go)* & **[DeployStackr](https://deploystac.kr)** *(Svelte / Go / TypeScript)* — meta-repo Git submodule orchestration with topological stacked PR merges, plus lightweight GitOps environment promotion.
+* **[WebappOperator](https://github.com/eliotstocker/WebappOperator)** *(Go / Kubernetes)* — Kubernetes-native operator serving SPAs directly from OCI registry artefacts.
+* **[VibOS](https://github.com/eliotstocker)** *(Rust / AArch64)* & **[brsh](https://eliotstocker.github.io/Brsh-JS/)** *(JavaScript / WASM)* — Bare-metal AArch64 AI-native OS in Rust, and the POSIX-like browser shell & VT100 terminal powering this site.
 
 ## Outside of Work
 
