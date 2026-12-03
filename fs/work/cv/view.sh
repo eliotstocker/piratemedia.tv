@@ -461,9 +461,3 @@ echo -e "\e[1;38;2;0;192;255mTip:\e[0m You can ask questions about my experience
 echo -e "     \e[1;38;2;255;25;85maskcv\e[0m                      start a chat about my experience"
 echo -e "     \e[1;38;2;255;25;85maskcv \"your question\"\e[0m      ask one specific question"
 echo " "
-printf "View open source projects? [Y/n]: "
-read answer
-case "$answer" in
-  [Nn]*) ;;
-  *) /projects ;;
-esac
