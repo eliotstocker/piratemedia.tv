@@ -889,19 +889,23 @@ function init() {
         });
 
         if (term && term._el) {
+            const isProjectsLink = (e) => e.target && e.target.closest && e.target.closest('a[href="https://piratemedia.tv/projects"]');
+            term._el.addEventListener('mousedown', (e) => {
+                if (!isProjectsLink(e)) return;
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
+            term._el.addEventListener('mouseup', (e) => {
+                if (!isProjectsLink(e)) return;
+                e.preventDefault();
+                e.stopPropagation();
+            }, true);
             term._el.addEventListener('click', (e) => {
-                const link = e.target && e.target.closest && e.target.closest('a[href="https://piratemedia.tv/projects"]');
-                if (!link) return;
+                if (!isProjectsLink(e)) return;
                 e.preventDefault();
                 e.stopPropagation();
                 if (term.cli && term.cli.runningCommand) {
-                    setTimeout(() => {
-                        if (term.cli && term.cli.runningCommand) {
-                            term.sendKey('P');
-                        } else {
-                            term.onCommand('/projects');
-                        }
-                    }, 150);
+                    term.sendKey('P');
                 } else {
                     term.onCommand('/projects');
                 }
