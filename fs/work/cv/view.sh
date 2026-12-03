@@ -299,23 +299,25 @@ draw_screen() {
   repeat_char "━" "$b_pad"
   printf "\e[%s;1H\e[38;2;60;70;85m%s\e[0m\e[38;2;0;192;255m%s\e[0m" "$((rows - 2))" "$REP_OUT" "$scroll_info"
 
-  # Footer controls at row (rows - 1)
+  # Footer controls at row (rows - 1) with prominent PDF pill on the left
   local next_lbl="Next"
   if [ "$cur" -eq "$NUM_SECTIONS" ]; then
     next_lbl="Finish"
   fi
-  if [ "$cols" -ge 72 ]; then
-    local prefix=" Enter ${next_lbl}  ←/→ Tab  ↑/↓ Scroll  Space/u Page  1-9 Jump  "
-    local prefix_len=${#prefix}
-    PDF_BTN_S=$((prefix_len + 1))
-    PDF_BTN_E=$((prefix_len + 5))
-    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;0;192;255md\e[0m PDF  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$next_lbl"
+  local pdf_lbl=" d:↓ PDF "
+  if [ "$cols" -ge 86 ]; then
+    pdf_lbl=" d:↓ Download PDF "
+  fi
+  local pdf_len=${#pdf_lbl}
+  PDF_BTN_S=2
+  PDF_BTN_E=$((1 + pdf_len))
+
+  if [ "$cols" -ge 78 ]; then
+    printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
+  elif [ "$cols" -ge 64 ]; then
+    printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   else
-    local prefix=" Enter:${next_lbl} ←/→:Tab ↑/↓:Scroll "
-    local prefix_len=${#prefix}
-    PDF_BTN_S=$((prefix_len + 1))
-    PDF_BTN_E=$((prefix_len + 5))
-    printf "\e[%s;1H\e[K \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;0;192;255md\e[0m:PDF \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$next_lbl"
+    printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   fi
 }
 
