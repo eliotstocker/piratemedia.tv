@@ -287,6 +287,33 @@ draw_screen() {
     sed -n "${start_line},${end_line}p" "$f"
   fi
 
+  # Right-edge scroll handle when content is scrollable
+  if [ "$total_lines" -gt "$body_h" ] && [ "$max_offset" -gt 0 ]; then
+    local thumb_h_raw=$((body_h * body_h / total_lines))
+    local thumb_h
+    thumb_h=$(printf "%s" "$thumb_h_raw" | sed 's/\..*//')
+    local max_thumb=8
+    local third_raw=$((body_h / 3))
+    local third_h
+    third_h=$(printf "%s" "$third_raw" | sed 's/\..*//')
+    if [ "$third_h" -lt "$max_thumb" ]; then max_thumb="$third_h"; fi
+    if [ "$max_thumb" -lt 2 ]; then max_thumb=2; fi
+    if [ "$thumb_h" -gt "$max_thumb" ]; then thumb_h="$max_thumb"; fi
+    if [ "$thumb_h" -lt 2 ]; then thumb_h=2; fi
+    if [ "$thumb_h" -ge "$body_h" ]; then thumb_h=$((body_h - 1)); fi
+    local track_span=$((body_h - thumb_h))
+    local thumb_pos_raw=$((offset * track_span / max_offset))
+    local thumb_pos
+    thumb_pos=$(printf "%s" "$thumb_pos_raw" | sed 's/\..*//')
+    local sb_i=$thumb_pos
+    local sb_end=$((thumb_pos + thumb_h))
+    while [ "$sb_i" -lt "$sb_end" ]; do
+      local sb_row=$((4 + sb_i))
+      printf "\e[%s;%sH\e[38;2;0;192;255m┃\e[0m" "$sb_row" "$cols"
+      sb_i=$((sb_i + 1))
+    done
+  fi
+
   # Bottom divider at row (rows - 2)
   local end_pos="$end_line"
   if [ "$end_pos" -gt "$total_lines" ]; then
