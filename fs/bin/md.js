@@ -43,9 +43,11 @@ class MD extends Shell.Command {
 
         marked.setOptions({ renderer });
 
+        const content = file.replace(/<\/?pb\b[^>]*\/?>/gi, '');
+
         let output;
         try {
-            output = marked(file);
+            output = marked(content);
         } catch(e) {
             return Promise.reject('cant parse markdown, is this a valid markdown file?');
         }
