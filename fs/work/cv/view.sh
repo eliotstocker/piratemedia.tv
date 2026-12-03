@@ -329,38 +329,49 @@ draw_screen() {
 
   if [ "$cols" -ge 78 ]; then
     local next_txt="Enter ${next_lbl}"
+    local next_len=${#next_txt}
     local mid1="  ←/→ Tab  ↑/↓ Scroll  "
+    local mid1_len=${#mid1}
     local page_txt="Space/u Page"
+    local page_len=${#page_txt}
     local mid2="  1-9 Jump  "
+    local mid2_len=${#mid2}
     local quit_txt="q Quit"
+    local quit_len=${#quit_txt}
     NEXT_BTN_S=$((PDF_BTN_E + 3))
-    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
-    PAGE_BTN_S=$((NEXT_BTN_E + 1 + ${#mid1}))
-    PAGE_BTN_E=$((PAGE_BTN_S + ${#page_txt} - 1))
-    QUIT_BTN_S=$((PAGE_BTN_E + 1 + ${#mid2}))
-    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
+    NEXT_BTN_E=$((NEXT_BTN_S + next_len - 1))
+    PAGE_BTN_S=$((NEXT_BTN_E + 1 + mid1_len))
+    PAGE_BTN_E=$((PAGE_BTN_S + page_len - 1))
+    QUIT_BTN_S=$((PAGE_BTN_E + 1 + mid2_len))
+    QUIT_BTN_E=$((QUIT_BTN_S + quit_len - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255mSpace/u\e[0m Page  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   elif [ "$cols" -ge 64 ]; then
     local next_txt="Enter ${next_lbl}"
+    local next_len=${#next_txt}
     local mid_64="  ←/→ Tab  ↑/↓ Scroll  1-9 Jump  "
+    local mid_64_len=${#mid_64}
     local quit_txt="q Quit"
+    local quit_len=${#quit_txt}
     NEXT_BTN_S=$((PDF_BTN_E + 3))
-    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
+    NEXT_BTN_E=$((NEXT_BTN_S + next_len - 1))
     PAGE_BTN_S=0
     PAGE_BTN_E=0
-    QUIT_BTN_S=$((NEXT_BTN_E + 1 + ${#mid_64}))
-    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
+    QUIT_BTN_S=$((NEXT_BTN_E + 1 + mid_64_len))
+    QUIT_BTN_E=$((QUIT_BTN_S + quit_len - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m  \e[1;38;2;0;192;255mEnter\e[0m %s  \e[1;38;2;0;192;255m←/→\e[0m Tab  \e[1;38;2;0;192;255m↑/↓\e[0m Scroll  \e[1;38;2;0;192;255m1-9\e[0m Jump  \e[1;38;2;255;25;85mq\e[0m Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   else
     local next_txt="Enter:${next_lbl}"
+    local next_len=${#next_txt}
     local mid_sm=" ←/→:Tab ↑/↓:Scroll "
+    local mid_sm_len=${#mid_sm}
     local quit_txt="q:Quit"
+    local quit_len=${#quit_txt}
     NEXT_BTN_S=$((PDF_BTN_E + 2))
-    NEXT_BTN_E=$((NEXT_BTN_S + ${#next_txt} - 1))
+    NEXT_BTN_E=$((NEXT_BTN_S + next_len - 1))
     PAGE_BTN_S=0
     PAGE_BTN_E=0
-    QUIT_BTN_S=$((NEXT_BTN_E + 1 + ${#mid_sm}))
-    QUIT_BTN_E=$((QUIT_BTN_S + ${#quit_txt} - 1))
+    QUIT_BTN_S=$((NEXT_BTN_E + 1 + mid_sm_len))
+    QUIT_BTN_E=$((QUIT_BTN_S + quit_len - 1))
     printf "\e[%s;1H\e[K \e[1;48;2;255;25;85;38;2;255;255;255m%s\e[0m \e[1;38;2;0;192;255mEnter\e[0m:%s \e[1;38;2;0;192;255m←/→\e[0m:Tab \e[1;38;2;0;192;255m↑/↓\e[0m:Scroll \e[1;38;2;255;25;85mq\e[0m:Quit" "$((rows - 1))" "$pdf_lbl" "$next_lbl"
   fi
 }

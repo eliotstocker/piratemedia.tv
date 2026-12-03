@@ -115,7 +115,7 @@ class MD extends Shell.Command {
                 try {
                     const res = await this.context.runCommand('imageviewer', [img.href, String(imgWidth)]);
                     if (res && res.exitCode === 0 && res.stdout) {
-                        return { token: img.token, rendered: `\n${res.stdout}\n` };
+                        return { token: img.token, rendered: res.stdout, ok: true };
                     }
                 } catch (e) {}
             }
@@ -123,10 +123,28 @@ class MD extends Shell.Command {
             const label = img.href
                 ? `\x1b]8;;${img.href}\x07${chalk.dim(`[${fallback}]`)}\x1b]8;;\x07`
                 : chalk.dim(`[${fallback}]`);
-            return { token: img.token, rendered: label };
+            return { token: img.token, rendered: label, ok: false };
         })).then((results) => {
-            for (const { token, rendered } of results) {
-                output = output.replace(token, rendered);
+            for (const { token, rendered, ok } of results) {
+                if (!ok) {
+                    output = output.replace(token, rendered);
+                    continue;
+                }
+                const lines = output.split('\n');
+                output = lines.map((line) => {
+                    if (!line.includes(token)) return line;
+                    const idx = line.indexOf(token);
+                    const before = line.slice(0, idx);
+                    const after = line.slice(idx + token.length).trimStart();
+                    // Reapply leading ANSI style (e.g. heading colour/bold/underline) to text placed beside the image
+                    const ansiPrefix = (before.match(/^(?:\x1b\[[0-9;]*m)+/) || [''])[0];
+                    const beforeText = before.slice(ansiPrefix.length).replace(/^#+\s*/, '').trim();
+                    const titleText = [beforeText, after].filter(Boolean).join(' ');
+                    if (!titleText) return `\n${rendered}\n`;
+                    const imgLines = rendered.split('\n');
+                    imgLines[imgLines.length - 1] += ` ${ansiPrefix}${titleText}`;
+                    return imgLines.join('\n');
+                }).join('\n');
             }
             return wrapOutput(output);
         });

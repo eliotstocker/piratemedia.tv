@@ -777,6 +777,7 @@ function init() {
             outputAnimation: 'type',
             animateSpeed:    20,
             lineWrap:        true,
+            linkClickMode:   'always',
             filesystem:      fs.filesystem,
             permissions:     fs.permissions,
             onFsChange:      createAutoSaveHandler(FS_STORAGE_KEY),
