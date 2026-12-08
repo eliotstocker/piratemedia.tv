@@ -184,25 +184,39 @@ const PROJECTS = [
         website: null,
         github: 'https://github.com/eliotstocker/WebappOperator',
         banner: [
-            `${BOLD}${fgRgb(50,108,229)}╦ ${fgRgb(44,120,232)}╦${fgRgb(41,126,234)}╔${fgRgb(38,132,235)}═${fgRgb(35,139,237)}╗${fgRgb(32,145,238)}╔${fgRgb(29,151,240)}╗ ${fgRgb(24,163,243)}╔${fgRgb(21,169,244)}═${fgRgb(18,175,246)}╗${fgRgb(15,181,247)}╔${fgRgb(12,188,249)}═${fgRgb(9,194,250)}╗${fgRgb(6,200,252)}╔${fgRgb(3,206,253)}═${fgRgb(0,212,255)}╗${RESET}`,
-            `${BOLD}${fgRgb(50,108,229)}║${fgRgb(47,114,231)}║${fgRgb(44,120,232)}║${fgRgb(41,126,234)}║${fgRgb(38,132,235)}╣ ${fgRgb(32,145,238)}╠${fgRgb(29,151,240)}╩${fgRgb(26,157,241)}╗${fgRgb(24,163,243)}╠${fgRgb(21,169,244)}═${fgRgb(18,175,246)}╣${fgRgb(15,181,247)}╠${fgRgb(12,188,249)}═${fgRgb(9,194,250)}╝${fgRgb(6,200,252)}╠${fgRgb(3,206,253)}═${fgRgb(0,212,255)}╝${RESET}`,
-            `${BOLD}${fgRgb(50,108,229)}╚${fgRgb(47,114,231)}╩${fgRgb(44,120,232)}╝${fgRgb(41,126,234)}╚${fgRgb(38,132,235)}═${fgRgb(35,139,237)}╝${fgRgb(32,145,238)}╚${fgRgb(29,151,240)}═${fgRgb(26,157,241)}╝${fgRgb(24,163,243)}╩ ${fgRgb(18,175,246)}╩${fgRgb(15,181,247)}╩  ${fgRgb(6,200,252)}╩${RESET}`,
-            `${BOLD}${fgRgb(50,108,229)}┌${fgRgb(48,113,230)}─${fgRgb(46,117,231)}┐${fgRgb(43,122,232)}┌${fgRgb(41,126,234)}─${fgRgb(39,131,235)}┐${fgRgb(37,135,236)}┌${fgRgb(35,140,237)}─${fgRgb(33,144,238)}┐${fgRgb(30,149,239)}┬${fgRgb(28,153,240)}─${fgRgb(26,158,241)}┐${fgRgb(24,162,243)}┌${fgRgb(22,167,244)}─${fgRgb(20,171,245)}┐${fgRgb(17,176,246)}┌${fgRgb(15,180,247)}┬${fgRgb(13,185,248)}┐${fgRgb(11,189,249)}┌${fgRgb(9,194,250)}─${fgRgb(7,198,252)}┐${fgRgb(4,203,253)}┬${fgRgb(2,207,254)}─${fgRgb(0,212,255)}┐${RESET}`,
-            `${BOLD}${fgRgb(50,108,229)}│ ${fgRgb(46,117,231)}│${fgRgb(43,122,232)}├${fgRgb(41,126,234)}─${fgRgb(39,131,235)}┘${fgRgb(37,135,236)}├${fgRgb(35,140,237)}┤ ${fgRgb(30,149,239)}├${fgRgb(28,153,240)}┬${fgRgb(26,158,241)}┘${fgRgb(24,162,243)}├${fgRgb(22,167,244)}─${fgRgb(20,171,245)}┤ ${fgRgb(15,180,247)}│ ${fgRgb(11,189,249)}│ ${fgRgb(7,198,252)}│${fgRgb(4,203,253)}├${fgRgb(2,207,254)}┬${fgRgb(0,212,255)}┘${RESET}`,
-            `${BOLD}${fgRgb(50,108,229)}└${fgRgb(48,113,230)}─${fgRgb(46,117,231)}┘${fgRgb(43,122,232)}┴  ${fgRgb(37,135,236)}└${fgRgb(35,140,237)}─${fgRgb(33,144,238)}┘${fgRgb(30,149,239)}┴${fgRgb(28,153,240)}└${fgRgb(26,158,241)}─${fgRgb(24,162,243)}┴ ${fgRgb(20,171,245)}┴ ${fgRgb(15,180,247)}┴ ${fgRgb(11,189,249)}└${fgRgb(9,194,250)}─${fgRgb(7,198,252)}┘${fgRgb(4,203,253)}┴${fgRgb(2,207,254)}└${fgRgb(0,212,255)}─${RESET}`,
-        ],
+            [`              ${fgRgb(255,87,51)}_.${fgRgb(245,158,11)}/   `, '█   █ █▀▀ █▀▄ ▄▀▄ █▀▄ █▀▄'],
+            [`        ${fgRgb(255,87,51)}_..--' ${fgRgb(245,158,11)}/    `, '█ █ █ █▀▀ █▀▄ █▀█ █▀▀ █▀▀'],
+            [`  ${fgRgb(255,87,51)}.--' ${fgRgb(255,255,255)}••• ${fgRgb(50,108,229)}.-'${fgRgb(245,158,11)}/     `, '▀▄▀▄▀ ▀▀▀ ▀▀  ▀ ▀ ▀   ▀  '],
+            [`   ${fgRgb(255,87,51)}\`-.  ${fgRgb(50,108,229)}.-'  ${fgRgb(245,158,11)}/      `, '┌─┐┌─┐┌──┌─┐┌─┐─┬─┌─┐┌─┐ '],
+            [`      ${fgRgb(50,108,229)}|${fgRgb(16,185,129)}/  ${fgRgb(245,158,11)}\`-/       `, '│ │├─┘├─ ├┬┘├─┤ │ │ │├┬┘ '],
+            ['                    ', '└─┘│  └──│└─│ │ │ └─┘│└─ '],
+        ].map(([logo, text], rowIdx) => {
+            const chars = Array.from(text);
+            const lastIdx = rowIdx < 3 ? 24 : 23;
+            const styledText = chars.map((ch, col) => {
+                if(ch === ' ') {
+                    return ' ';
+                }
+                const t = Math.min(1, col / lastIdx);
+                const r = Math.round(50 * (1 - t) + 0 * t);
+                const g = Math.round(108 * (1 - t) + 212 * t);
+                const b = Math.round(229 * (1 - t) + 255 * t);
+                return `${fgRgb(r, g, b)}${ch}`;
+            }).join('');
+            return `${BOLD}${logo}${styledText}${RESET}`;
+        }),
     },
     {
         id: 'brsh',
         name: 'brsh',
         accent: [250, 204, 21],
-        tagline: 'Extensible POSIX-Like Shell & VT100 Terminal in JavaScript.',
+        tagline: 'A Full Interactive Terminal & Shell Right Inside the Browser.',
         description:
-            'The browser shell and VT100/ANSI terminal emulator powering this site. Supports virtual and compressed .brfs filesystems, interactive full-screen TUIs with SGR mouse & resize, WASI/WASM binaries, pipes, scripting, and Node.js PTY bridging.',
+            'The browser-based terminal powering this site. Drop a real, scriptable command line into any web page—complete with files, pipes, mouse-driven full-screen apps, clickable links, and WebAssembly tools—or connect it straight to a live remote shell.',
         highlights: [
-            'POSIX-like shell with pipes, scripting, aliases & .brfs containers',
-            'VT100/ANSI terminal emulator with alt-screen, SGR mouse & OSC-8 links',
-            'Extensible Command, InteractiveCommand & WasmCommand API (running this TUI!)',
+            'Familiar shell experience in the browser with files, pipes, aliases & scripting',
+            'Interactive full-screen terminal apps with mouse support & clickable links (like this one!)',
+            'Run WebAssembly tools locally or bridge directly to real remote terminals',
         ],
         website: 'https://eliotstocker.github.io/Brsh-JS/',
         github: 'https://github.com/eliotstocker/Brsh-JS',
@@ -216,13 +230,14 @@ const PROJECTS = [
         id: 'vibos',
         name: 'VibOS',
         accent: [0, 180, 255],
-        tagline: 'Bare-Metal AArch64 AI-Native Operating System in Rust.',
+        tagline: 'An AI-Native Operating System Built From Scratch (Not Linux).',
         description:
-            'A UEFI-booted ARM64 operating system written from scratch in Rust with an SMP microkernel, sandboxed compositor, and a Servo-powered web desktop. Its built-in AI agent can write, sign, and install .vvb apps on the fly, control OS settings and windows, and automate web and system tasks via dedicated IPC.',
+            'An experimental operating system with its own kernel, drivers, and sandboxed web-powered desktop—designed from the ground up around an AI assistant at its core. Ask it to build and install new apps on the fly, change system settings, manage windows, or automate web and desktop tasks.',
         highlights: [
-            'Built-in AI agent that builds/installs .vvb apps & controls OS settings/windows',
-            'Custom AArch64 Rust kernel, UEFI bootloader & SMP compositor',
-            'Servo + SpiderMonkey web desktop, VirtIO drivers, LittleFS & pure-Rust audio',
+            'Built-in AI assistant that builds and installs new apps on demand',
+            'Control windows, system settings, and web or desktop tasks in plain English',
+            'Zero Linux or borrowed OS—custom Rust kernel, drivers, desktop & audio',
+            'Boots and runs natively on M1 Apple Silicon',
         ],
         website: null,
         github: null,
@@ -250,13 +265,13 @@ const PROJECTS = [
         id: 'seasonal-shift',
         name: 'Seasonal Shift',
         accent: [52, 211, 153],
-        tagline: 'Botanical Valley Puzzle Game on a Custom Metal 3D Engine.',
+        tagline: 'A Watercolor First-Person Puzzle Game Driven by the Four Seasons.',
         description:
-            'A pure C++20 first-person puzzle game built on AAEngine, a custom zero-dependency 3D engine featuring hardware ray-traced GI, Kuwahara watercolor post-processing, solar-astronomical puzzles, and dynamic four-season ecology.',
+            'Explore a painterly botanical valley in the South Downs and shift between Spring, Summer, Autumn, and Winter—and across the time of day—to reshape the world around you. Freeze ponds into walkable ice, clear seasonal paths, redirect sunlight and shadows, and unlock puzzles across a multi-chapter campaign.',
         highlights: [
-            'Custom AAEngine with Metal 3 ray-traced GI, CSM shadows & watercolor FX',
-            '260,000+ GPU-culled 3D botanical blades & procedural trees, water & audio',
-            'Solar-astronomical, Boolean logic & four-season ecological puzzles',
+            'Shift seasons & time of day to freeze water, open paths, lure wildlife & angle sunlight',
+            'Painterly watercolor world with dynamic weather, seasonal flora & ambient nature audio',
+            'Powered by AAEngine, a custom zero-dependency C++20 & Metal 3D engine built from scratch',
         ],
         website: null,
         github: null,
@@ -265,6 +280,47 @@ const PROJECTS = [
             `${BOLD}${fgRgb(244,114,182)}~   ${fgRgb(194,139,174)}╚${fgRgb(181,146,173)}═${fgRgb(169,152,171)}╗${fgRgb(156,158,169)}║${fgRgb(144,165,167)}╣ ${fgRgb(119,177,163)}╠${fgRgb(106,184,161)}═${fgRgb(94,190,159)}╣${fgRgb(81,196,157)}╚${fgRgb(69,203,156)}═${fgRgb(56,209,154)}╗${fgRgb(60,209,147)}║ ${fgRgb(86,202,128)}║${fgRgb(98,198,119)}║${fgRgb(111,195,110)}║${fgRgb(123,191,101)}║${fgRgb(136,188,91)}╠${fgRgb(149,185,82)}═${fgRgb(161,181,73)}╣${fgRgb(174,178,63)}║   ${fgRgb(224,164,26)}╚${fgRgb(237,160,17)}═${fgRgb(241,159,16)}╗${fgRgb(229,161,32)}╠${fgRgb(216,163,47)}═${fgRgb(204,165,63)}╣${fgRgb(192,167,78)}║${fgRgb(179,169,93)}╠${fgRgb(167,171,109)}╣  ${fgRgb(130,177,155)}║  ${fgRgb(93,183,202)}*  ${RESET}`,
             `${BOLD}  ${fgRgb(219,127,178)}. ${fgRgb(194,139,174)}╚${fgRgb(181,146,173)}═${fgRgb(169,152,171)}╝${fgRgb(156,158,169)}╚${fgRgb(144,165,167)}═${fgRgb(131,171,165)}╝${fgRgb(119,177,163)}╩ ${fgRgb(94,190,159)}╩${fgRgb(81,196,157)}╚${fgRgb(69,203,156)}═${fgRgb(56,209,154)}╝${fgRgb(60,209,147)}╚${fgRgb(73,205,138)}═${fgRgb(86,202,128)}╝${fgRgb(98,198,119)}╝${fgRgb(111,195,110)}╚${fgRgb(123,191,101)}╝${fgRgb(136,188,91)}╩ ${fgRgb(161,181,73)}╩${fgRgb(174,178,63)}╩${fgRgb(186,174,54)}═${fgRgb(199,171,45)}╝ ${fgRgb(224,164,26)}╚${fgRgb(237,160,17)}═${fgRgb(241,159,16)}╝${fgRgb(229,161,32)}╩ ${fgRgb(204,165,63)}╩${fgRgb(192,167,78)}╩${fgRgb(179,169,93)}╚   ${fgRgb(130,177,155)}╩   ${fgRgb(81,185,217)}~ ${RESET}`,
         ],
+    },
+    {
+        id: 'mapk',
+        name: 'mAPK',
+        accent: [164, 224, 68],
+        tagline: 'Run Android Apps Natively on Apple Silicon Macs.',
+        description:
+            'Double-click any Android APK to install and run it as a native macOS app—no emulator or virtual machine required. mAPK translates Android apps to run directly on Apple Silicon and bridges them into macOS windows, notifications, permissions, and media libraries.',
+        highlights: [
+            'Double-click any .apk in Finder to install it as a native macOS .app',
+            'On-the-fly Android-to-macOS code and UI translation—no emulator or VM',
+            'Native macOS integration for Apple Music, Photos, Notifications, WebViews & permissions',
+        ],
+        website: null,
+        github: null,
+        banner: [
+            '\\  ▄▀/            ▄███▄  ████▄  █  ▄▀',
+            '▄████▄   ▄██▄██▄  █   █  █   █  ███  ',
+            '█▀██▀█   █  █  █  █████  ████▀  █ ▀█▄',
+            '▀▀▀▀▀▀   ▀  ▀  ▀  ▀   ▀  ▀      ▀   ▀',
+        ].map((line, rowIdx) => {
+            const chars = Array.from(line);
+            const wordStart = 9;
+            const wordSpan = Math.max(1, chars.length - 1 - wordStart);
+            return BOLD + chars.map((ch, col) => {
+                if(ch === ' ') {
+                    return ' ';
+                }
+                if(col < 6) {
+                    if(rowIdx === 0 && (col === 3 || col === 4)) {
+                        return `${fgRgb(206, 246, 120)}${ch}`;
+                    }
+                    return `${fgRgb(164, 224, 68)}${ch}`;
+                }
+                const t = Math.max(0, (col - wordStart) / wordSpan);
+                const r = Math.round(164 * (1 - t) + 186 * t);
+                const g = Math.round(224 * (1 - t) + 230 * t);
+                const b = Math.round(68 * (1 - t) + 253 * t);
+                return `${fgRgb(r, g, b)}${ch}`;
+            }).join('') + RESET;
+        }),
     },
 ];
 
@@ -277,7 +333,7 @@ const PROJECTS = [
  *
  * Keys:
  *   Left / Right / Tab  — switch project tab
- *   1 - 5               — jump directly to a project
+ *   1 - 9               — jump directly to a project
  *   Up / Down / PgUp/Dn — scroll project details
  *   o / Enter           — open GitHub repo in browser
  *   q / Esc / ^X        — exit
@@ -458,7 +514,7 @@ class Projects extends Shell.InteractiveCommand {
                 const num = idx + 1;
                 const [r, g, b] = p.accent;
                 if(idx === this._activeTab) {
-                    const maxLabel = Math.max(6, cols - 22);
+                    const maxLabel = Math.max(4, cols - (PROJECTS.length * 3 + 8));
                     const name = p.name.length > maxLabel ? p.name.slice(0, maxLabel - 1) + '…' : p.name;
                     return `${bgRgb(r, g, b)}${fgRgb(10, 12, 18)}${BOLD} ${num}:${name} ${RESET}`;
                 }
