@@ -166,6 +166,12 @@ body {
         var(--aberration) 0px 1px rgba(0, 0, 255, 0.5);
 }
 
+/* Override brsh's inline font-family so box-drawing/block glyphs fall back to IBM Plex Mono */
+.terminal .terminal__list,
+.terminal .terminal__char-measure {
+    font-family: 'Roboto Mono', 'IBM Plex Mono', monospace !important;
+}
+
 /* Override default ANSI colours for a nicer palette */
 .terminal .ansi-magenta-fg {
     color: rgb(233, 0, 109);
