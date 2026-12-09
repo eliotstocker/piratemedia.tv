@@ -184,12 +184,12 @@ const PROJECTS = [
         website: null,
         github: 'https://github.com/eliotstocker/WebappOperator',
         banner: [
-            [`              ${fgRgb(255,87,51)}_.${fgRgb(245,158,11)}/   `, '█   █ █▀▀ █▀▄ ▄▀▄ █▀▄ █▀▄'],
-            [`        ${fgRgb(255,87,51)}_..--' ${fgRgb(245,158,11)}/    `, '█ █ █ █▀▀ █▀▄ █▀█ █▀▀ █▀▀'],
+            [`              ${fgRgb(255,87,51)}_.${fgRgb(245,158,11)}/   `,                                                              '█   █ █▀▀ █▀▄ ▄▀▄ █▀▄ █▀▄'],
+            [`        ${fgRgb(255,87,51)}_..--' ${fgRgb(245,158,11)}/    `,                                                              '█ █ █ █▀▀ █▀▄ █▀█ █▀▀ █▀▀'],
             [`  ${fgRgb(255,87,51)}.--' ${fgRgb(255,255,255)}••• ${fgRgb(50,108,229)}.-'${fgRgb(245,158,11)}/     `, '▀▄▀▄▀ ▀▀▀ ▀▀  ▀ ▀ ▀   ▀  '],
-            [`   ${fgRgb(255,87,51)}\`-.  ${fgRgb(50,108,229)}.-'  ${fgRgb(245,158,11)}/      `, '┌─┐┌─┐┌──┌─┐┌─┐─┬─┌─┐┌─┐ '],
+            [`   ${fgRgb(255,87,51)}\`-.  ${fgRgb(50,108,229)}.-'  ${fgRgb(245,158,11)}/      `,  '┌─┐┌─┐┌──┌─┐┌─┐─┬─┌─┐┌─┐ '],
             [`      ${fgRgb(50,108,229)}|${fgRgb(16,185,129)}/  ${fgRgb(245,158,11)}\`-/       `, '│ │├─┘├─ ├┬┘├─┤ │ │ │├┬┘ '],
-            ['                    ', '└─┘╵  └──╵└─╵ ╵ ╵ └─┘╵└─ '],
+            ['                    ',                                                                                            '└─┘╵  └──╵└─╵ ╵ ╵ └─┘╵└─ '],
         ].map(([logo, text], rowIdx) => {
             const chars = Array.from(text);
             const lastIdx = rowIdx < 3 ? 24 : 23;
@@ -294,7 +294,7 @@ const PROJECTS = [
             'Native macOS integration for Apple Music, Photos, Notifications, WebViews & permissions',
         ],
         website: null,
-        github: null,
+        github: 'https://github.com/eliotstocker/mapk',
         banner: [
             '\\  ▄▀/            ▄███▄  ████▄  █  ▄▀',
             '▄████▄   ▄██▄██▄  █   █  █   █  ███  ',
