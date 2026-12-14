@@ -39,9 +39,18 @@ jobs:
             --content-type "text/html; charset=utf-8" \
             --acl public-read
         done
+        for key in "stackr" "stackr/" "stackr/index.html"; do
+          aws s3api put-object \
+            --region eu-west-1 \
+            --bucket piratemedia.tv \
+            --key "$key" \
+            --body public/stackr/index.html \
+            --content-type "text/html; charset=utf-8" \
+            --acl public-read
+        done
         aws cloudfront create-invalidation \
           --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
-          --paths "/projects" "/projects/" "/projects/*" "/cv" "/cv/" "/cv/*" "/index.html" "/main.css*"
+          --paths "/projects" "/projects/" "/projects/*" "/cv" "/cv/" "/cv/*" "/stackr" "/stackr/" "/stackr/*" "/index.html" "/main.css*"
     - name: Configure CloudFront Cross-Origin Isolation Headers
       run: |
         DIST_ID="${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}"

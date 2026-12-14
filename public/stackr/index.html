@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StackR — AI Native, Human Centric Developer Tools</title>
+    <meta name="description" content="The *stac.kr family of AI Native, Human Centric developer tools: local dev orchestration, metarepo workflows, GitOps visibility, and MCP-powered agent backends.">
+    <meta name="theme-color" content="#07060d">
+    <link rel="icon" type="image/png" href="/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@100;400&family=Roboto:wght@100;400;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/stackr/stackr.css">
+</head>
+<body>
+    <div class="synth-bg" aria-hidden="true">
+        <canvas class="synth-bg__canvas" id="synth-canvas"></canvas>
+        <div class="synth-bg__vignette"></div>
+    </div>
+    <div class="synth-grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="topbar__inner">
+            <a class="topbar__brand" href="/stackr/">
+                <span class="topbar__dot" aria-hidden="true"></span>
+                <span class="topbar__wordmark">*stac.kr</span>
+            </a>
+            <nav class="topbar__nav" aria-label="Primary">
+                <a class="topbar__link" href="#suite">Suite</a>
+                <a class="topbar__link" href="#workflow">Workflow</a>
+                <a class="topbar__link" href="https://github.com/eliotstocker" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a class="topbar__link subtle" href="/">piratemedia.tv</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page">
+        <section class="hero">
+            <p class="hero__eyebrow">// the *stac.kr developer suite</p>
+            <h1 class="hero__title">
+                AI Native.
+                <span class="hero__gradient">Human Centric.</span>
+            </h1>
+            <p class="hero__subtitle">
+                Focused, lightweight developer tools spanning the modern engineering loop&nbsp;&mdash;
+                from local dev stacks and metarepo orchestration to GitOps visibility and MCP-powered agent backends.
+            </p>
+            <div class="hero__pills" aria-label="Jump to an app">
+                <a class="hero__pill" href="#vibestackr" style="--accent: #ff6ec7;">
+                    <span class="hero__pill-dot" aria-hidden="true"></span>VibeStackR
+                </a>
+                <a class="hero__pill" href="#metastackr" style="--accent: #00ff88;">
+                    <span class="hero__pill-dot" aria-hidden="true"></span>MetaStackR
+                </a>
+                <a class="hero__pill" href="#deploystackr" style="--accent: #a855f7;">
+                    <span class="hero__pill-dot" aria-hidden="true"></span>DeployStackr
+                </a>
+                <a class="hero__pill" href="#vibebackr" style="--accent: #06b6d4;">
+                    <span class="hero__pill-dot" aria-hidden="true"></span>VibeBackR
+                </a>
+            </div>
+        </section>
+
+        <section class="suite" id="suite" aria-labelledby="suite-heading">
+            <div class="section-head">
+                <span class="section-head__kicker">// tools</span>
+                <h2 class="section-head__title" id="suite-heading">The Suite</h2>
+            </div>
+
+            <div class="suite__grid">
+                <article class="app-card" id="vibestackr" style="--from: #ff6ec7; --to: #ffa500;">
+                    <div class="app-card__topline" aria-hidden="true"></div>
+                    <header class="app-card__header">
+                        <span class="app-card__index">01 &middot; Local Dev</span>
+                        <span class="app-card__badge">CLI &middot; TUI &middot; MCP</span>
+                    </header>
+                    <h3 class="app-card__title">VibeStackR</h3>
+                    <p class="app-card__tagline">One command for your entire local stack.</p>
+                    <p class="app-card__desc">
+                        A straightforward CLI that spins up everything your project depends on and puts
+                        it in one place. Both you and your agent get direct control and live visibility
+                        across services, scripts, and logs without juggling terminals.
+                    </p>
+                    <ul class="app-card__list">
+                        <li>Bring up your whole stack with a single command</li>
+                        <li>Direct control and live visibility over services, scripts, and logs</li>
+                        <li>Built-in MCP interface so your agent sees and controls the same stack</li>
+                    </ul>
+                    <footer class="app-card__actions">
+                        <a class="app-card__btn primary" href="https://vibestac.kr" target="_blank" rel="noopener noreferrer">
+                            vibestac.kr <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <a class="app-card__btn ghost" href="https://github.com/eliotstocker/VibeStackR" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                    </footer>
+                </article>
+
+                <article class="app-card" id="metastackr" style="--from: #00ff88; --to: #facc15;">
+                    <div class="app-card__topline" aria-hidden="true"></div>
+                    <header class="app-card__header">
+                        <span class="app-card__index">02 &middot; Multi-Repo</span>
+                        <span class="app-card__badge">CLI &middot; Git &middot; Go</span>
+                    </header>
+                    <h3 class="app-card__title">MetaStackR</h3>
+                    <p class="app-card__tagline">The best of monorepos and per-service repos.</p>
+                    <p class="app-card__desc">
+                        A metarepo orchestrator that lets you work holistically across services whilst
+                        keeping code reviews clean and atomic. Spin up different metarepo stacks for
+                        different workflows without forcing every team into one giant repo.
+                    </p>
+                    <ul class="app-card__list">
+                        <li>Work across your whole system whilst keeping PRs atomic per service</li>
+                        <li>Compose multiple metarepo stacks for different teams or use cases</li>
+                        <li>Clean multi-repo orchestration without fighting Git submodules</li>
+                    </ul>
+                    <footer class="app-card__actions">
+                        <a class="app-card__btn primary" href="https://metastac.kr" target="_blank" rel="noopener noreferrer">
+                            metastac.kr <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <a class="app-card__btn ghost" href="https://github.com/eliotstocker/MetaStackR" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                    </footer>
+                </article>
+
+                <article class="app-card" id="deploystackr" style="--from: #a855f7; --to: #f43f5e;">
+                    <div class="app-card__topline" aria-hidden="true"></div>
+                    <header class="app-card__header">
+                        <span class="app-card__index">03 &middot; GitOps</span>
+                        <span class="app-card__badge">Go &middot; Svelte &middot; TS</span>
+                    </header>
+                    <h3 class="app-card__title">DeployStackr</h3>
+                    <p class="app-card__tagline">Your source of truth for deployment intent.</p>
+                    <p class="app-card__desc">
+                        Not another CD tool&nbsp;&mdash; just a clear, honest view over your GitOps
+                        pipeline. See what&rsquo;s running where and who shipped it, roll out new
+                        versions cleanly, and inspect changelogs or Git diffs between releases.
+                    </p>
+                    <ul class="app-card__list">
+                        <li>Instant clarity on what was deployed, where, and by whom</li>
+                        <li>Ship new versions easily with one-click rollbacks when you need them</li>
+                        <li>Built-in changelogs and full Git history between releases</li>
+                    </ul>
+                    <footer class="app-card__actions">
+                        <a class="app-card__btn primary" href="https://deploystac.kr" target="_blank" rel="noopener noreferrer">
+                            deploystac.kr <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <a class="app-card__btn ghost" href="https://github.com/eliotstocker/deploystackr" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                    </footer>
+                </article>
+
+                <article class="app-card" id="vibebackr" style="--from: #6366f1; --to: #06b6d4;">
+                    <div class="app-card__topline" aria-hidden="true"></div>
+                    <header class="app-card__header">
+                        <span class="app-card__index">04 &middot; Agent Backend</span>
+                        <span class="app-card__badge">MCP &middot; Hosting &middot; OSS</span>
+                    </header>
+                    <h3 class="app-card__title">VibeBackR</h3>
+                    <p class="app-card__tagline">Turn agent builds into real, shareable apps.</p>
+                    <p class="app-card__desc">
+                        An MCP server that gives your agent a proper backend&nbsp;&mdash; permissioned
+                        collections, static site deployments to shareable URLs, and login or invite
+                        flows out of the box. Use the low-cost hosted service, or self-host the
+                        open-source server yourself.
+                    </p>
+                    <ul class="app-card__list">
+                        <li>Permissioned data collections created and managed over MCP</li>
+                        <li>Publish static sites to shareable URLs with login and invite flows</li>
+                        <li>Affordable monthly hosted tier, or run the open-source server yourself</li>
+                    </ul>
+                    <footer class="app-card__actions">
+                        <a class="app-card__btn primary" href="https://vibebac.kr" target="_blank" rel="noopener noreferrer">
+                            vibebac.kr <span aria-hidden="true">&#8599;</span>
+                        </a>
+                        <a class="app-card__btn ghost" href="https://github.com/eliotstocker/VibeBackR" target="_blank" rel="noopener noreferrer">
+                            GitHub
+                        </a>
+                    </footer>
+                </article>
+            </div>
+        </section>
+
+        <section class="workflow" id="workflow" aria-labelledby="workflow-heading">
+            <div class="section-head">
+                <span class="section-head__kicker">// end-to-end</span>
+                <h2 class="section-head__title" id="workflow-heading">One stack, or pick your piece</h2>
+            </div>
+
+            <ol class="workflow__steps">
+                <li class="workflow__step" style="--accent: #ff6ec7;">
+                    <a class="workflow__link" href="#vibestackr">
+                        <span class="workflow__num">01</span>
+                        <span class="workflow__name">Run Locally</span>
+                        <span class="workflow__meta">VibeStackR &middot; CLI &amp; MCP</span>
+                    </a>
+                </li>
+                <li class="workflow__step" style="--accent: #00ff88;">
+                    <a class="workflow__link" href="#metastackr">
+                        <span class="workflow__num">02</span>
+                        <span class="workflow__name">Orchestrate Repos</span>
+                        <span class="workflow__meta">MetaStackR &middot; Metarepos</span>
+                    </a>
+                </li>
+                <li class="workflow__step" style="--accent: #a855f7;">
+                    <a class="workflow__link" href="#deploystackr">
+                        <span class="workflow__num">03</span>
+                        <span class="workflow__name">Track &amp; Ship</span>
+                        <span class="workflow__meta">DeployStackr &middot; GitOps View</span>
+                    </a>
+                </li>
+                <li class="workflow__step" style="--accent: #06b6d4;">
+                    <a class="workflow__link" href="#vibebackr">
+                        <span class="workflow__num">04</span>
+                        <span class="workflow__name">Host &amp; Share</span>
+                        <span class="workflow__meta">VibeBackR &middot; MCP Backend</span>
+                    </a>
+                </li>
+            </ol>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer__inner">
+            <p class="footer__copy">
+                Built by <a href="/">Eliot Stocker</a> &middot; AI Native, Human Centric open-source tooling
+            </p>
+            <div class="footer__links">
+                <a href="https://vibestac.kr" target="_blank" rel="noopener noreferrer">vibestac.kr</a>
+                <a href="https://metastac.kr" target="_blank" rel="noopener noreferrer">metastac.kr</a>
+                <a href="https://deploystac.kr" target="_blank" rel="noopener noreferrer">deploystac.kr</a>
+                <a href="https://vibebac.kr" target="_blank" rel="noopener noreferrer">vibebac.kr</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/stackr/stackr.js" defer></script>
+</body>
+</html>
